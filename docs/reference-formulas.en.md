@@ -1,6 +1,6 @@
 # Reference formulas
 
-[Overview](../README_EN.md)
+[Overview](../README.md)
 
 The collection includes personal assignments, team experiments, instructor examples, and third-party libraries. It is not uniformly original personal work. A directory is not a reproduction result; report figures, images, and model checkpoints were not remeasured in this maintenance.
 

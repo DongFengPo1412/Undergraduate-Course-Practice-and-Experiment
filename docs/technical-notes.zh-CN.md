@@ -1,6 +1,6 @@
 # Course archive — Technical notes
 
-[简体中文](technical-notes.zh-CN.md) · [English](technical-notes.en.md) · [日本語](technical-notes.ja.md) · [Overview](../README.md)
+[简体中文](technical-notes.zh-CN.md) · [English](technical-notes.en.md) · [日本語](technical-notes.ja.md) · [Overview](../README_ZH.md)
 
 ## 版本、来源与权利
 
