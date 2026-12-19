@@ -12,6 +12,6 @@
 
 ## 数学参考与剩余限制
 
-课程图像拼接调用 OpenCV Stitcher，并非全部自行实现 SIFT/ORB 或相机优化；增量 PID 不天然抗积分饱和。机器学习历史曲线和数值不作为本轮复现结果。SVM 脚本依赖匹配的 LIBSVM MATLAB 接口和数据；缺失的玩具分类脚本不再列为已确认实现。
+课程图像拼接调用 OpenCV Stitcher，并非全部自行实现 SIFT/ORB 或相机优化；增量 PID 不天然抗积分饱和。机器学习历史曲线和数值不作为本轮复现结果。[untitled.m](../Year3-Junior-%E5%A4%A7%E4%B8%89/Sem2-%E5%A4%A7%E4%B8%89%E4%B8%8B-%E6%99%BA%E8%83%BD%E6%84%9F%E7%9F%A5%E4%B8%8E%E6%B5%8B%E6%8E%A7%E7%B3%BB%E7%BB%9F-Spring/04-%E6%A8%A1%E5%BC%8F%E8%AF%86%E5%88%AB-Pattern-Recognition/Docs-%E5%A4%A7%E4%BD%9C%E4%B8%9A3%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99-to-student/matlab/untitled.m) 使用合成样本绘制线性核和 RBF 核 SVM 的决策边界。人脸分类使用独立脚本，需配套数据和兼容的 LIBSVM MATLAB 二进制文件。
 
 [Reference formulas](reference-formulas.zh-CN.md)

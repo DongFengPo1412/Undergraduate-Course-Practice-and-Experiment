@@ -9,17 +9,14 @@ The portfolio showcases discrete-time control engineering designs, including **D
 ## Portfolio Directory Structure
 
 ```
-Computer-Control-Technology/
-│
-├── README.md                                 # This document
-│
-└── Simulation-Labs/                          # Simulink simulation experiments
-    ├── src/
-    │   ├── Digital_PID_Control_System.slx    # Digital PID control system model
-    │   └── Deadbeat_Control_System.slx        # Deadbeat control system model
-    └── docs/
-        ├── Lab_Report_1_Digital_PID_Control.pdf # Digital PID simulation report
-        └── Lab_Report_2_Deadbeat_Control.pdf    # Deadbeat simulation report
+02-微机控制技术-Computer-Control-Technology/
+├── Reports-实验报告/
+│   ├── Z1.slx
+│   ├── Z2.slx
+│   └── untitled.slx
+└── Simulation-Labs-控制系统仿真/docs/
+    ├── Lab_Report_1_Digital_PID_Control.pdf
+    └── Lab_Report_2_Deadbeat_Control.pdf
 ```
 
 ---
@@ -39,7 +36,7 @@ Where:
 *   $T$ is the sampling period.
 
 ### Design and Analysis
-The report discusses digital PID parameter/sampling-period analysis. The referenced `Digital_PID_Control_System.slx` is [not archived](#unavailable-references), so this section is a report-based design explanation rather than a verified executable simulation.
+[Z1.slx](Reports-%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Z1.slx) combines proportional, discrete integral and difference paths with a 0.1 s zero-order hold and the plant $10/(s^2+3s+2)$.
 Detailed analysis is provided in the report [Lab_Report_1_Digital_PID_Control.pdf](Simulation-Labs-%E6%8E%A7%E5%88%B6%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/docs/Lab_Report_1_Digital_PID_Control.pdf).
 
 ---
@@ -55,15 +52,13 @@ Under a zero-order hold (ZOH) with a sampling period of $T = 1\text{s}$, the pul
 $$G(z) = (1 - z^{-1}) \mathcal{Z}\left\{ \frac{10}{s^2(s+1)} \right\} = \frac{3.678 z + 2.644}{(z - 1)(z - 0.3679)}$$
 
 ### Deadbeat vs. Ripple-Free Deadbeat
-1.  **Standard Deadbeat Control**: The system output tracks the input in $N$ steps. However, standard deadbeat control often exhibits **inter-sample ripples (纹波)** because the control signal continues to oscillate between sampling instants.
-2.  **Ripple-Free Deadbeat Control (无纹波最少拍)**: By placing constraints on the closed-loop transfer function to ensure the controller $D(z)$ cancels the plant's open-loop zeros (excluding $z=1$), the control signal settles to a constant value, thereby eliminating inter-sample oscillations.
+1.  **Standard deadbeat control** targets the sampled tracking error. The continuous output may still deviate from the reference between samples.
+2.  **Ripple-free deadbeat control** adds constraints on the control sequence to suppress intersample ripple. For a step input, the control signal must also settle after finitely many samples.
 
 ### Files
-* **Missing model reference**: `Deadbeat_Control_System.slx` is [not archived](#unavailable-references). The report describes step/ramp and ripple analysis; no matching executable model or fresh simulation result is established here.
+*   [Z2.slx](Reports-%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Z2.slx) contains four discrete controllers for the plant above. [untitled.slx](Reports-%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/untitled.slx) includes two further configurations with 0.1 s holds.
 *   **Simulation Report**: [Lab_Report_2_Deadbeat_Control.pdf](Simulation-Labs-%E6%8E%A7%E5%88%B6%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/docs/Lab_Report_2_Deadbeat_Control.pdf)
 
-<a id="unavailable-references"></a>
+## Verification scope
 
-## Unavailable references
-
-Items marked **not archived** are names from earlier course documentation that were not located in this repository. They are not runnable entry points or evidence of a completed experiment. Use the existing source links and files; reports, models or data still need their original version before reproduction.
+The model descriptions follow the archived Simulink block settings. The reports document earlier experiments. The simulations have not been rerun for this review.

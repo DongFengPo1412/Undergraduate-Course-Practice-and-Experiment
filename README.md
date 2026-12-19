@@ -55,7 +55,7 @@ The collection includes personal assignments, team experiments, instructor examp
 
 ## Use and maintenance
 
-Enter a course directory and select MATLAB/Simulink, PLECS, Vivado, STM32CubeIDE, or Python from its actual project files; there is no repository-wide build command. Check datasets, external libraries, and hardware separately. Missing old references are labeled as unavailable rather than replaced with invented files.
+Enter a course directory and select MATLAB/Simulink, PLECS, Vivado, STM32CubeIDE, or Python from its actual project files; there is no repository-wide build command. Check datasets, external libraries, and hardware separately. The control and motor courses link to the original lab reports. The pattern recognition course links to the MATLAB examples and LIBSVM files.
 
 ## Verification boundaries
 

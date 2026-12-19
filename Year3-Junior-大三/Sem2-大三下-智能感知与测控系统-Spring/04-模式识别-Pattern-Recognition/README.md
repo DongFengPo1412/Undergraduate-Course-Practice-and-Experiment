@@ -12,12 +12,12 @@ This repository contains the academic portfolio for the **Pattern Recognition (�
 - 📁 **[Project 2: Nemo Image Segmentation via Bayesian Decision & Density Estimation](Project2-%E5%88%86%E7%BA%A7%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E5%89%B2-Bayesian-Segmentation)**
   - 📄 [Parametric Gaussian Classifier Code](Projects-%E6%A8%A1%E5%BC%8F%E8%AF%86%E5%88%AB%E5%A4%A7%E4%BD%9C%E4%B8%9A2/Gaussian.m)
   - 📄 [Non-Parametric Parzen/k-NN Classifier Code](Projects-%E6%A8%A1%E5%BC%8F%E8%AF%86%E5%88%AB%E5%A4%A7%E4%BD%9C%E4%B8%9A2/ParzenkNN.m)
-  - 📄 [Ultimate Non-Parametric Area Filter Code](Project2-%E5%88%86%E7%BA%A7%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E5%89%B2-Bayesian-Segmentation/Source-%E7%AE%97%E6%B3%95%E6%BA%90%E7%A0%81-src/NonParametric_Nemo.m)
+  - 📄 [HSV and Connected-Component Filtering](Project2-%E5%88%86%E7%BA%A7%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E5%89%B2-Bayesian-Segmentation/Source-%E7%AE%97%E6%B3%95%E6%BA%90%E7%A0%81-src/NonParametric_Nemo.m)
   - 📄 [Project Presentation Report (PDF)](Project2-%E5%88%86%E7%BA%A7%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E5%89%B2-Bayesian-Segmentation/Docs-%E8%AE%B2%E4%B9%89%E4%B8%8E%E6%96%87%E6%A1%A3-docs/Bayesian_Image_Segmentation_Report.pdf)
-- 📁 **[Project 3: SVM Face Detection based on LIBSVM](Project3-SVM%E4%BA%BA%E8%84%B8%E6%A3%80%E6%B5%8B-SVM-Face-Detection)**
-  - 📄 SVM Toy Classification Visualizer [not archived](#unavailable-references)
-  - 📄 [SVM Face Detection Classifier Code](Project3-SVM%E4%BA%BA%E8%84%B8%E6%A3%80%E6%B5%8B-SVM-Face-Detection/src/SVM_Face_Classification.m)
-  - 📁 LIBSVM MATLAB Binaries & C Source [not archived](#unavailable-references)
+- 📁 **[Project 3: Face Classification with LIBSVM](Project3-SVM%E4%BA%BA%E8%84%B8%E6%A3%80%E6%B5%8B-SVM-Face-Detection)**
+  - 📄 [Linear and RBF SVM Visualizer](Docs-%E5%A4%A7%E4%BD%9C%E4%B8%9A3%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99-to-student/matlab/untitled.m)
+  - 📄 [Face Classification Script](Project3-SVM%E4%BA%BA%E8%84%B8%E6%A3%80%E6%B5%8B-SVM-Face-Detection/src/SVM_Face_Classification.m)
+  - 📁 [LIBSVM MATLAB wrappers, Windows MEX files and datasets](Docs-%E5%A4%A7%E4%BD%9C%E4%B8%9A3%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99-to-student/matlab)
   - 📄 [Project Presentation Report (PDF)](Project3-SVM%E4%BA%BA%E8%84%B8%E6%A3%80%E6%B5%8B-SVM-Face-Detection/docs/SVM_Face_Detection_Report.pdf)
 
 ---
@@ -45,7 +45,7 @@ The simulation script `Bayesian_Decision_Boundary.m` implements three classical 
     *   *Result*: The boundary is linear but skewed. It is no longer perpendicular to the vector connecting the means, owing to the covariance-induced coordinate rotation and scaling.
 *   **Case 2: Unequal Covariances ($\mathbf{\Sigma}_1 \neq \mathbf{\Sigma}_2$)**
     *   *Parameters*: $\boldsymbol{\mu}_1 = [1, 1]^T$, $\boldsymbol{\mu}_2 = [3.5, 3.5]^T$, $\mathbf{\Sigma}_1 = \begin{bmatrix} 1.0 & 0 \\ 0 & 1.0 \end{bmatrix}$, $\mathbf{\Sigma}_2 = \begin{bmatrix} 3.0 & 1.2 \\ 1.2 & 2.0 \end{bmatrix}$.
-    *   *Result*: The quadratic terms do not cancel out. The resulting decision boundary is quadratic (non-linear), taking the shape of a hyperbola or parabola partitioning the feature space.
+    *   *Result*: These covariance matrices give an elliptical decision boundary. Both eigenvalues of the second covariance matrix exceed 1, so the quadratic term in the log-density difference is definite.
 
 ---
 
@@ -56,41 +56,38 @@ This project performs pixel-level semantic segmentation to identify "Nemo fish" 
 #### 1. Parametric Approach (Gaussian Density Estimation)
 Assuming class-conditional densities follow multivariate Gaussian distributions, we fit parametric models:
 *   **Orange vs. White Classification**: Distinguishes the two colors on the fish body.
-*   **Fish vs. Background Classification**: Classifies pixels as fish or background using Gray/RGB distributions.
-*   Parameters $(\boldsymbol{\mu}_i, \mathbf{\Sigma}_i)$ are estimated using Maximum Likelihood Estimation (MLE) from normalized sample data (`array_sample.mat`).
+*   **Fish vs. Background Classification**: `Gaussian.m` combines RGB with normalized row and column coordinates, using `309.bmp` and its mask for training.
+*   The orange/white model uses class means, standard deviations and regularized RGB covariance matrices from `array_sample.mat`.
 
 #### 2. Non-Parametric Approach (Parzen Window & k-NN)
-When the underlying distributions are highly non-Gaussian, non-parametric approaches are employed:
-*   **Parzen Window Estimation**: Uses hypercubic or Gaussian kernel functions to accumulate probability densities locally:
+The formulas below describe density estimators. `ParzenkNN.m` samples up to 500 RGB vectors per class and compares the following scores.
+*   **Parzen window** — Gaussian kernel sums weighted by class priors, with fixed bandwidth $h = 0.08$.
     $$p(\mathbf{x}) = \frac{1}{N V_N} \sum_{i=1}^{N} \varphi\left(\frac{\mathbf{x} - \mathbf{x}_i}{h_N}\right)$$
-    The checked ParzenkNN.m sets a fixed bandwidth $h = 0.08$; there is no automatic bandwidth search.
-*   **k-Nearest Neighbor (k-NN) Density Estimation**: Varies the volume of the local neighborhood to include exactly $k$ nearest training samples (e.g., $k = 15$):
+*   **k-nearest neighbors** — The classifier compares distances to the 15th nearest sample in each class. The density formula gives the corresponding theoretical motivation.
     $$p(\mathbf{x}) = \frac{k}{N V(\mathbf{x})}$$
 
 #### 3. Post-Processing (Connected Area Filtering)
-To suppress isolated pixel noise in the segmented image, a morphological post-processing technique is implemented in `NonParametric_Nemo.m`. By using connected component analysis, tiny scattered noise segments are filtered out based on area thresholds, leaving only the primary Nemo fish body.
+The separate `NonParametric_Nemo.m` script combines classification masks with an HSV orange filter. It removes connected components smaller than 100 pixels for `309.bmp` and 400 pixels for the other four images.
 
 ---
 
-### Project 3: SVM Face Detection based on LIBSVM
+### Project 3: Face Classification with LIBSVM
 
-This project builds a binary face detector (Face vs. Non-Face) using Support Vector Machines (SVM) via the compiled MATLAB interfaces of the `LIBSVM` library.
+The classifier predicts a face or non-face label for each supplied image patch using the LIBSVM MATLAB interface.
 
 #### 1. Formulations & Kernel Functions
-Support Vector Machines compute a separating hyperplane that maximizes the margin between classes. The following kernel formulas are theoretical references; the named toy script is missing. The available face-classification script uses RBF C-SVC with grid search and five-fold cross-validation:
+`untitled.m` visualizes linear and RBF classifiers on synthetic samples. The separate face-classification script uses RBF C-SVC with a grid search and five-fold cross-validation.
 *   **Linear SVM**: Suitable for linearly separable datasets, defining the boundary as:
     $$\mathbf{w}^T \mathbf{x} + b = 0$$
 *   **Radial Basis Function (RBF) Kernel SVM**: Maps the inputs into an infinite-dimensional Hilbert space to handle complex non-linear structures:
     $$K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)$$
     Hyperparameters $C$ (penalty factor) and $\gamma$ (gamma) are optimized to avoid underfitting and overfitting.
 
-#### 2. Face Detection & Feature Scaling
+#### 2. Face Classification & Feature Scaling
 The file `SVM_Face_Classification.m` trains a classifier on high-dimensional gray pixel vectors (size $N \times 361$).
-*   **Feature Scaling**: Because SVM is highly sensitive to the scale of input features, pixel intensities are normalized from $[0, 255]$ to the range $[-1, 1]$. Normalization prevents features with large numeric ranges from dominating the optimization process, ensuring fast gradient convergence and avoiding numerical instability during solver execution.
+*   **Feature Scaling** — Each feature uses the training minimum and maximum. A zero range is replaced with 1. The same transform applies to test data without clipping.
 *   **Results**: The resulting model classifies target face matrices, writing image IDs and predicted labels to `task3_result.txt`; that file is not an accuracy report.
 
-<a id="unavailable-references"></a>
+## Running the SVM examples
 
-## Unavailable references
-
-Items marked **not archived** are names from earlier course documentation that were not located in this repository. They are not runnable entry points or evidence of a completed experiment. Use the existing source links and files; reports, models or data still need their original version before reproduction.
+Add the [MATLAB interface directory](Docs-%E5%A4%A7%E4%BD%9C%E4%B8%9A3%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99-to-student/matlab) to the MATLAB path and make the three `.mat` files available to the script. The archived `.mexw64` files target 64-bit Windows. Other environments require compatible LIBSVM binaries.

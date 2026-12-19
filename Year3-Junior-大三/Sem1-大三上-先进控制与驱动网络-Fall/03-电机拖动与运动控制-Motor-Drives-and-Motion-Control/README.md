@@ -2,29 +2,22 @@
 
 This repository contains the academic portfolio for the course **Motor Drives (电机拖动)**, completed by **Chaoran Liu (刘超然)**. 
 
-The portfolio covers core control principles, Matlab/Simulink modeling, simulation-based analysis, and physical bench experiments for both **Separately Excited DC Motors (他励直流电机)** and **Three-Phase Squirrel-Cage Induction Motors (三相鼠笼异步电机)**.
+The course covers MATLAB/Simulink models of separately excited DC motors and three-phase squirrel-cage induction motors. The archived bench report covers the DC motor.
 
 ---
 
 ## Portfolio Directory Structure
 
 ```
-Motor-Drives/
-│
-├── README.md                                 # This document
-│
-├── Simulation-Labs/                          # MATLAB & Simulink simulation experiments
-│   ├── src/
-│   │   ├── DC_Motor_Open_Loop_Control.slx    # DC motor open-loop control model
-│   │   ├── AC_Induction_Motor_Open_Loop_Control.slx # Induction motor open-loop control model
-│   │   └── Motor_Mechanical_Characteristics_Plot.m # MATLAB speed-torque plotting script
-│   └── docs/
-│       ├── Simulation_Lab_Report_1_DC_Motor.pdf # DC motor simulation lab report
-│       └── Simulation_Lab_Report_2_AC_Motor.pdf # Induction motor simulation lab report
-│
-└── Physical-Labs/                            # Bench experiments on physical control units
-    └── docs/
-        └── Physical_Lab_Report_DC_Motor_Experiment.pdf # DC motor physical lab report
+03-电机拖动与运动控制-Motor-Drives-and-Motion-Control/
+├── Simulation-Labs-双闭环系统仿真/Source-仿真模型-src/
+│   ├── DC_Motor_Open_Loop_Control.slx
+│   ├── AC_Induction_Motor_Open_Loop_Control.slx
+│   └── Motor_Mechanical_Characteristics_Plot.m
+├── Simulation-Labs-仿真模型-Simulation-Models/
+└── Reports-电机拖动实验报告/
+    ├── Reports-电机拖动仿真实验报告-Motor-Simulation-Reports/
+    └── Reports-物理实验报告/
 ```
 
 ---
@@ -50,8 +43,8 @@ Where:
 
 ### Files
 *   **Simulink Model**: [DC_Motor_Open_Loop_Control.slx](Simulation-Labs-%E5%8F%8C%E9%97%AD%E7%8E%AF%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/Source-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-src/DC_Motor_Open_Loop_Control.slx)
-*   **Simulation Report**: Simulation_Lab_Report_1_DC_Motor.pdf [not archived](#unavailable-references)
-*   **Physical Lab Report**: Physical_Lab_Report_DC_Motor_Experiment.pdf [not archived](#unavailable-references) - Detailing physical bench setups, parameter measurements, and measured vs simulated curves.
+*   [DC motor simulation report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-Motor-Simulation-Reports/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E6%8A%A5%E5%91%8A%EF%BC%88%E4%B8%80%EF%BC%89-%E5%88%98%E8%B6%85%E7%84%B6-2023060904025-Report-Simulation.pdf)
+*   [DC motor bench report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%89%A9%E7%90%86%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-2023060904025%E5%88%98%E8%B6%85%E7%84%B6-%E7%9B%B4%E6%B5%81%E7%94%B5%E6%9C%BA%E5%AE%9E%E9%AA%8C-Lab-Report-Lab-Report.pdf)
 
 ---
 
@@ -72,10 +65,4 @@ The script [Motor_Mechanical_Characteristics_Plot.m](Simulation-Labs-%E5%8F%8C%E
 ### Files
 *   **Simulink Model**: [AC_Induction_Motor_Open_Loop_Control.slx](Simulation-Labs-%E5%8F%8C%E9%97%AD%E7%8E%AF%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/Source-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-src/AC_Induction_Motor_Open_Loop_Control.slx)
 *   **Plotting Script**: [Motor_Mechanical_Characteristics_Plot.m](Simulation-Labs-%E5%8F%8C%E9%97%AD%E7%8E%AF%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/Source-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-src/Motor_Mechanical_Characteristics_Plot.m)
-*   **Simulation Report**: Simulation_Lab_Report_2_AC_Motor.pdf [not archived](#unavailable-references)
-
-<a id="unavailable-references"></a>
-
-## Unavailable references
-
-Items marked **not archived** are names from earlier course documentation that were not located in this repository. They are not runnable entry points or evidence of a completed experiment. Use the existing source links and files; reports, models or data still need their original version before reproduction.
+*   [Induction motor simulation report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-Motor-Simulation-Reports/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E6%8A%A5%E5%91%8A%EF%BC%88%E4%BA%8C%EF%BC%89-%E5%88%98%E8%B6%85%E7%84%B6-2023060904025-Report-Simulation.pdf)
