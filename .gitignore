@@ -4,7 +4,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
-~$*.docx
+~$*.doc*
+~$*.ppt*
+~$*.xls*
 
 # Python
 __pycache__/
