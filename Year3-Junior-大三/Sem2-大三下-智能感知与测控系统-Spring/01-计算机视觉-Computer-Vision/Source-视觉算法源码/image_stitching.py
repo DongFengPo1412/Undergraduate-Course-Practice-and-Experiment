@@ -3,10 +3,8 @@
 Computer Vision Course Practice 3: Multi-image Panoramic Stitching & Optimization
 Author: 刘超然
 Description:
-    Implements panoramic image stitching using SIFT/ORB features, cylindrical projection,
-    camera parameters auto-estimation, and progressive alpha blending.
-    Further post-processes the panorama with an automatic cropping algorithm that finds
-    the maximum bounding box with no black padding.
+    Uses OpenCV's panorama preset, then crops the outer bounding box
+    of pixels above a grayscale threshold. Dark corners can remain.
 """
 
 import cv2
@@ -60,13 +58,13 @@ def run_stitching():
     before_result = np.hstack(raw_resized)
     imwrite_unicode(os.path.join(assets_dir, 'result_before.jpg'), before_result)
 
-    # 2. Perform cylindrical stitching
-    print("Running advanced panorama stitching (Cylindrical Projection + Auto Camera Calibration)...")
+    # 2. Use the OpenCV panorama preset
+    print("Running OpenCV panorama stitching...")
     stitcher = cv2.Stitcher_create(cv2.Stitcher_PANORAMA)
     status, pano_raw = stitcher.stitch(raw_imgs)
     
     if status == cv2.Stitcher_OK:
-        print("Stitching successful! Cropping black borders...")
+        print("Stitching successful! Cropping the outer margin...")
         # 3. Post-process: Crop black borders
         final_result = auto_crop(pano_raw)
         if final_result is None:

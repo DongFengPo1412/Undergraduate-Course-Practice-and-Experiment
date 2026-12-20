@@ -59,7 +59,7 @@
 
 棋盘格示例先模拟畸变再校正。人脸融合脚本支持指定图片，SOH 预处理从仓内读取电池数据。调制分类训练与预测使用同一权重路径并输出 SHA-256。新训练按固定种子 42 划分 80% 训练集和 20% 测试集，保存权重时将样本相对路径写入同目录的 `modulation_split.json`。
 
-USART1 DMA 回显分离收发缓冲区。接收启动或重挂失败时，主循环每隔 10 ms 检查一次，待 UART 接收端和 DMA 均就绪后按原模式重试。
+USART1 DMA 回显分离收发缓冲区。接收启动或重挂失败时，主循环每隔 10 ms 检查一次，待 UART 接收端和 DMA 均就绪后按原模式重试。`5DMAreceive-串口DMA接收/Debug` 中的 ELF 和反汇编清单属于旧版。复现上述逻辑时请使用[当前源码](Year2-Sophomore-%E5%A4%A7%E4%BA%8C/Sem2-%E5%A4%A7%E4%BA%8C%E4%B8%8B-%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%A1%AC%E4%BB%B6-Spring/02-%E5%BE%AE%E6%9C%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F-Micro-Embedded-Systems/5DMAreceive-%E4%B8%B2%E5%8F%A3DMA%E6%8E%A5%E6%94%B6/Core/Src/main.c)和配套 STM32 HAL 工程。计算机视觉示例采用预设镜头参数与 OpenCV 全景拼接，按有效像素外接矩形裁边。
 
 ## 验证边界
 

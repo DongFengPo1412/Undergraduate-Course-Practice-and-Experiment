@@ -8,32 +8,17 @@ The portfolio features implementations of fundamental **Data Structures** in C (
 
 ## Portfolio Directory Structure
 
-```
-Computer-Software-Basics/
-│
-├── README.md                                 # This document
-│
-├── Data-Structures/                          # C-based Data Structures Simulation (Labs 1-4)
-│   ├── src/
-│   │   ├── Lab1_1_Sequential_List_Students.c # Student scores list filtering (Sequential)
-│   │   ├── Lab1_2_Set_Operations.c           # Set union and intersection operations
-│   │   ├── Lab2_1_Doubly_Linked_List.c       # Bidirectional traversal linked list
-│   │   ├── Lab2_2_Circular_Linked_List.c     # Circular single list for multi-class records
-│   │   ├── Lab3_1_Sequential_Stack.c         # Sequential stack for expression evaluation
-│   │   ├── Lab3_2_Linked_Stack.c             # Linked stack for expression evaluation
-│   │   ├── Lab4_1_Circular_Queue.c           # Circular queue for character stream parsing
-│   │   └── Lab4_2_Linked_Queue.c             # Linked queue for character stream parsing
-│   └── docs/
-│       ├── Lab_Report_1_Sequential_Lists.pdf # Lab 1 sequential list report
-│       ├── Lab_Report_2_Linked_Lists.pdf     # Lab 2 linked lists report
-│       ├── Lab_Report_3_Stacks.pdf           # Lab 3 stack expression report
-│       └── Lab_Report_4_Queues.pdf           # Lab 4 queue buffer report
-│
-└── Database-Project/                         # Relational Database Course Project
-    ├── src/
-    │   └── Classroom_Management_System.accdb # Microsoft Access database file
-    └── docs/
-        └── Database_Design_Report_Classroom_Management.pdf # Database system design report
+```text
+04-计算机软件技术基础-Computer-Software-Basics/
+├── Data-Structures-数据结构算法/
+├── Database-Project-数据库工程/
+├── Docs-教师参考代码-TeacherCode/
+├── Homework-课后作业/
+├── Labs-上机实验/
+├── SelfStudy-自学与拓展/
+├── Source-VisualStudio实验工程-VS-Projects/
+├── Technical-Writing-专业写作训练/
+└── README.md
 ```
 
 ---

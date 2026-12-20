@@ -8,16 +8,12 @@ The portfolio showcases a complete control engineering design cycle, including s
 
 ## Portfolio Directory Structure
 
-```
-Modern-Control-Theory/
-│
-├── README.md                                 # This document
-│
-└── Simulation-Labs/                          # MATLAB simulation experiments
-    ├── src/
-    │   └── RLC_System_Simulation.m           # Main MATLAB simulation script
-    └── docs/
-        └── Modern_Control_Lab_Report_RLC_Circuit.pdf  # Comprehensive simulation report (PDF)
+```text
+01-现代控制理论-Modern-Control-Theory/
+├── Simulation-Labs-状态空间仿真/
+├── fangzhen2.m
+├── 现代控制理论-仿真实验报告-刘超然-Lab-Report-Lab-Report-Simulation-Simulation-Lab.docx
+└── README.md
 ```
 
 ---

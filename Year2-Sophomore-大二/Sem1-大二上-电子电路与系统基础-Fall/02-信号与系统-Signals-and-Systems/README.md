@@ -7,26 +7,14 @@ This directory contains the code, simulation models, and comprehensive lab repor
 ## 📂 Directory Structure
 
 ```text
-Signals-and-Systems/
-├── Course-Design/              # Telephone Dual-Tone Multi-Frequency (DTMF) Project
-│   ├── src/
-│   │   └── DTMF_Codec.m        # DTMF sound wave generator & FFT decoder
-│   └── docs/
-│       └── DTMF_Design_Report.pdf # Final course design report
-│
-├── Simulation-Labs/            # MATLAB Simulation Laboratories (Labs 1-4)
-│   └── src/
-│       ├── Lab1_Signal_Generation.m # Continuous & discrete signal synthesis
-│       ├── Lab2_System_Response.m   # System LTI zero-state response & convolution
-│       ├── Lab3_Fourier_Analysis.m  # Fourier series approximation & FFT
-│       └── Lab4_System_Filters.m    # Butterworth filter & sampling theorem
-│
-├── Physical-Labs/              # Hardware Box Experiments (Signal box & Oscilloscope)
-│   └── docs/
-│       ├── Physical_Lab_Report_1_Frequency_Response.pdf # Active/Passive Filter measurements
-│       └── Physical_Lab_Report_2_Sampling_Theorem.pdf    # Sampling gate & low-pass recovery
-│
-└── README.md                   # Project overview & navigation (This file)
+02-信号与系统-Signals-and-Systems/
+├── CourseDesign-课程设计-刘超然/
+├── Labs-信号与系统实验/
+├── Simulation-Labs-系统仿真实验/
+├── Simulation-仿真模型-MATLAB/
+├── Simulation-仿真输出波形-Waveforms/
+├── Source-MATLAB实验脚本-MATLAB-Scripts/
+└── README.md
 ```
 
 ---
@@ -86,6 +74,6 @@ These hardware experiments were conducted in Laboratory Room 科A306 using hardw
 
 1.  Launch MATLAB.
 2.  Navigate to the directory of interest:
-    *   For course design, run `Course-Design/src/DTMF_Codec.m`.
-    *   For simulation labs, open `Simulation-Labs/src/` and run individual scripts.
+    *   For course design, run `CourseDesign-课程设计-刘超然/Source-解码算法源码-src/DTMF_Codec.m`.
+    *   For simulation labs, open `Labs-信号与系统实验/Source-实验脚本-src/` and run individual scripts.
 3.  Ensure your speaker volume is turned up to hear audio playback in the DTMF system!

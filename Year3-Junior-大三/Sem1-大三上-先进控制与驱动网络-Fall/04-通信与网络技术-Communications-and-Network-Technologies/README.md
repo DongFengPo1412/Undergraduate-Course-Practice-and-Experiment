@@ -8,27 +8,13 @@ The portfolio covers core communications and computer network engineering design
 
 ## Portfolio Directory Structure
 
-```
-Communications-and-Network-Technologies/
-│
-├── README.md                                 # This document
-│
-├── Simulation-Labs/                          # Communications physical & link layer simulations (Labs 1 & 2)
-│   ├── src/
-│   │   ├── QPSK_Carrier_Transmission_Sim.slx # QPSK modulation carrier transmission model
-│   │   ├── QPSK_BER_Analysis.m               # QPSK bit error rate (BER) analysis script
-│   │   ├── CRC_Error_Control_Sim.slx         # CRC cyclic check error control model
-│   │   └── CRC_Encoding_Decoding.m           # CRC coding modulo-2 calculation script
-│   └── docs/
-│       ├── Simulation_Lab_Report_1_Carrier_Transmission.pdf # Lab 1 carrier transmission report
-│       └── Simulation_Lab_Report_2_CRC_Coding.pdf          # Lab 2 CRC coding report
-│
-└── Network-Labs/                             # Network & transport layer protocols labs (Labs 3 & 4)
-    ├── src/
-    │   └── captures/                         # VMware configuration & Wireshark grab screenshots (28 images)
-    └── docs/
-        ├── Network_Lab_Report_3_VMware_Routing.pdf         # Lab 3 VMware virtual routing report
-        └── Network_Lab_Report_4_Wireshark_TCP_Analysis.pdf # Lab 4 Wireshark TCP handshake report
+```text
+04-通信与网络技术-Communications-and-Network-Technologies/
+├── Docs-参考资料-ToStudent/
+├── Network-Labs-网络实验/
+├── Reports-实验报告/
+├── Simulation-Labs-通信系统仿真/
+└── README.md
 ```
 
 ---

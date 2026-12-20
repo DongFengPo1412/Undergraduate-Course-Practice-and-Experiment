@@ -59,7 +59,7 @@ Enter a course directory and select MATLAB/Simulink, PLECS, Vivado, STM32CubeIDE
 
 The checkerboard example applies lens distortion before correction. The face blend accepts image paths, and SOH preprocessing reads the archived battery data. Modulation training and prediction share a checkpoint path and report its SHA-256. New training runs use seed 42 for the 80/20 train/test split and save relative sample paths in `modulation_split.json` beside the checkpoint.
 
-USART1 DMA echo uses separate receive and transmit buffers. If starting or rearming reception fails, the main loop checks every 10 ms and retries in the original mode once both UART RX and DMA are ready.
+USART1 DMA echo uses separate receive and transmit buffers. If starting or rearming reception fails, the main loop checks every 10 ms and retries in the original mode once both UART RX and DMA are ready. The archived `5DMAreceive-串口DMA接收/Debug` ELF and listing predate the retry logic. For the maintained behavior, use [main.c](Year2-Sophomore-%E5%A4%A7%E4%BA%8C/Sem2-%E5%A4%A7%E4%BA%8C%E4%B8%8B-%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%A1%AC%E4%BB%B6-Spring/02-%E5%BE%AE%E6%9C%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F-Micro-Embedded-Systems/5DMAreceive-%E4%B8%B2%E5%8F%A3DMA%E6%8E%A5%E6%94%B6/Core/Src/main.c) and the matching STM32 HAL project. The vision examples use preset lens parameters and OpenCV panorama stitching with an outer bounding box crop.
 
 ## Verification boundaries
 

@@ -1,11 +1,11 @@
 # camera_undistort.py
 """
-Computer Vision Course Practice 2: Camera Calibration & Lens Undistortion
+Computer Vision Course Practice 2: Lens Distortion and Correction
 Author: 刘超然
 Description:
     Demonstrates camera lens distortion modeling and correction.
     Simulates checkerboard grid lens distortion (barrel distortion) and applies
-    OpenCV's camera calibration model to undistort it, showing a clear visual comparison.
+    OpenCV undistortion with supplied intrinsics and distortion coefficients.
 """
 
 import cv2
