@@ -30,7 +30,7 @@ class DetectionTests(unittest.TestCase):
         self.simple = load("detect_cam_simple", self.backend)
         app = self.gui.YOLODetectionApp.__new__(self.gui.YOLODetectionApp)
         self.app = app
-        app.model_lock, app.screenshot_lock = threading.Lock(), threading.Lock()
+        app.model_lock = threading.Lock()
         app.model_request, app.camera_session = 0, 1
         app.active_model_name = "old"
         app.frame_queue, app.events = queue.Queue(maxsize=2), queue.SimpleQueue()
@@ -91,6 +91,36 @@ class DetectionTests(unittest.TestCase):
             app.window.after.call_args.args[1]()
             app.window.destroy.assert_called_once()
             ask.assert_called_once()
+
+    def test_old_inference_cannot_consume_new_model_screenshot(self):
+        app = self.app
+        old_result, new_result = MagicMock(boxes=None), MagicMock(boxes=None)
+        new_model = MagicMock()
+        new_model.predict.return_value = [new_result]
+
+        def select_and_capture(**kwargs):
+            app.events.put(("model", app.model_request, "B", new_model, None))
+            app._handle_events()
+            app.trigger_screenshot()
+            return [old_result]
+
+        app.current_model.predict.side_effect = select_and_capture
+        with patch.object(self.gui, "cv2") as cv:
+            cv.VideoCapture.return_value.read.side_effect = [(True, 1), (True, 2), (False, None)]
+            app.camera_thread(1)
+            new_model.predict.assert_called_once()
+            cv.imwrite.assert_called_once()
+            self.assertIs(cv.imwrite.call_args.args[1], new_result.plot.return_value)
+
+    def test_pending_screenshot_cannot_move_to_another_model(self):
+        app = self.app
+        app.trigger_screenshot()
+        app.events.put(("model", app.model_request, "B", MagicMock(), None))
+        app._handle_events()
+        self.assertFalse(app.save_screenshot_flag)
+        app.trigger_screenshot()
+        app._stop_camera()
+        self.assertFalse(app.save_screenshot_flag)
 
     def test_gui_screenshot_failure(self):
         app = self.app

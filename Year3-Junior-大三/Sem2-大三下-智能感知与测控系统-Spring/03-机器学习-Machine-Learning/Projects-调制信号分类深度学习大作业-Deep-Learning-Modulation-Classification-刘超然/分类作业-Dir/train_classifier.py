@@ -4,6 +4,7 @@ import torch.optim as optim
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
 import os
+from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import json
@@ -151,12 +152,22 @@ def plot_confusion_matrix(cm_list, classes, save_path):
     plt.savefig(save_path, dpi=150, bbox_inches='tight')
     plt.close()
 
+def dataset_path():
+    # Prefer a standalone copy beside this assignment. The archive stores the
+    # six image folders once, under Project1. Each version keeps its own model.
+    here = Path(__file__).resolve().parent
+    local = here / "dataset"
+    if local.exists():
+        return local
+    return here.parent.parent / "Project1-调制信号分类-Modulation-Classification" / "src" / "dataset"
+
+
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
     
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    dataset_dir = r"C:\Users\Liu\Desktop\大三下学期文件\机器学习\分类作业\dataset"
+    dataset_dir = dataset_path()
     
     # Image preprocessing pipeline
     transform = transforms.Compose([
@@ -166,12 +177,13 @@ def main():
         transforms.Normalize((0.5,), (0.5,))
     ])
     
-    if not os.path.exists(dataset_dir):
-        print(f"Dataset directory not found: {dataset_dir}")
-        return
+    if not dataset_dir.is_dir():
+        raise FileNotFoundError(f"Dataset directory not found: {dataset_dir}")
         
     dataset = datasets.ImageFolder(root=dataset_dir, transform=transform)
     classes = dataset.classes
+    if classes != ['8PSK', 'BPSK', 'PAM4', 'QAM16', 'QAM64', 'QPSK']:
+        raise ValueError(f"Unexpected class folders: {classes}")
     print(f"Found classes: {classes}")
     print(f"Total dataset size: {len(dataset)}")
     
@@ -227,7 +239,7 @@ def main():
         
     print("Training completed!")
     
-    # Save model weights in the scratch directory
+    # Keep the assignment checkpoint separate from Project1.
     model_weights_path = os.path.join(current_dir, "modulation_model.pth")
     torch.save(model.state_dict(), model_weights_path)
     print(f"Model saved to {model_weights_path}")

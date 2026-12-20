@@ -45,6 +45,26 @@ class CourseExamples(unittest.TestCase):
                         else "open(model_path, 'rb')")
             self.assertIn(expected, calls)
 
+    def test_archived_assignment_uses_shared_images_and_separate_checkpoint(self):
+        import shutil
+        old = next(CLASSIFIER.parents[1].glob("Projects-*/分类作业-Dir"))
+        for name in ("train_classifier.py", "predict_classifier.py"):
+            module = runpy.run_path(str(old / name))
+            self.assertEqual(module["dataset_path"](), CLASSIFIER / "dataset")
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / "standalone" / "assignment"
+            copy.mkdir(parents=True)
+            for name in ("train_classifier.py", "predict_classifier.py"):
+                shutil.copyfile(old / name, copy / name)
+            with self.assertRaises(FileNotFoundError):
+                runpy.run_path(str(copy / "train_classifier.py"))["main"]()
+            with patch.object(sys, "argv", ["predict_classifier.py"]), self.assertRaises(FileNotFoundError):
+                runpy.run_path(str(copy / "predict_classifier.py"), run_name="__main__")
+            self.assertFalse((copy / "verification_results.json").exists())
+            (copy / "dataset").mkdir()
+            self.assertEqual(runpy.run_path(str(copy / "predict_classifier.py"))["dataset_path"](),
+                             copy.resolve() / "dataset")
+
     def test_classifier_split_is_reproducible(self):
         import torch
         from torchvision.datasets import ImageFolder

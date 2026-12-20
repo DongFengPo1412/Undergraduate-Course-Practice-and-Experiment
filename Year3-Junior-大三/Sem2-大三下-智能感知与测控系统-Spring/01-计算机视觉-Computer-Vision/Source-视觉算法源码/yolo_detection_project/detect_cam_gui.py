@@ -27,9 +27,8 @@ class YOLODetectionApp:
         self.events = queue.SimpleQueue()
         self.worker = None
         self.confidence = 0.25
-        # 保存截图锁和标志
+        # 截图请求与模型切换共用 model_lock。
         self.save_screenshot_flag = False
-        self.screenshot_lock = threading.Lock()
 
         # 设置UI样式
         self.setup_styles()
@@ -251,6 +250,7 @@ class YOLODetectionApp:
                     self.set_status(f"无法加载 {name}: {error}", is_error=True)
                     continue
                 with self.model_lock:
+                    self.save_screenshot_flag = False
                     self.current_model = model
                     self.active_model_name = name
                 self.set_status(f"成功载入模型: {name}")
@@ -271,8 +271,8 @@ class YOLODetectionApp:
         self.status_bar.config(text=f"状态: {text}", fg=color)
 
     def _stop_camera(self):
-        self.is_running = False
-        with self.screenshot_lock:
+        with self.model_lock:
+            self.is_running = False
             self.save_screenshot_flag = False
         self.btn_camera.config(text="▶ 启动摄像头", bg="#10B981", activebackground="#059669")
         self.btn_screenshot.config(state=tk.DISABLED)
@@ -298,7 +298,10 @@ class YOLODetectionApp:
         self.worker.start()
 
     def trigger_screenshot(self):
-        with self.screenshot_lock:
+        with self.model_lock:
+            if not self.is_running or self.current_model is None:
+                self.set_status("请在摄像头启动且模型加载完成后截图。", is_error=True)
+                return
             self.save_screenshot_flag = True
         self.set_status("正在截取当前画面...")
 
@@ -357,7 +360,12 @@ class YOLODetectionApp:
             fps = 1.0 / (curr_time - prev_time) if curr_time - prev_time > 0 else 0
             prev_time = curr_time
 
-            with self.screenshot_lock:
+            # A prediction can finish after Tk publishes a new model.
+            with self.model_lock:
+                if not self.is_running or session != self.camera_session:
+                    return
+                if model is not self.current_model:
+                    continue
                 save = self.save_screenshot_flag
                 self.save_screenshot_flag = False
             if save:

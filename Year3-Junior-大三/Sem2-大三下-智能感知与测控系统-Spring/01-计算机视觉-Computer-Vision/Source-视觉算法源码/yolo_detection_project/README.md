@@ -7,7 +7,7 @@
 | [OpenCV 窗口](detect_cam_simple.py) | 运行 `python detect_cam_simple.py`，按 `s` 保存标注图，按 `q` 退出。 |
 | [Tkinter 界面](detect_cam_gui.py) | 安装带 Tk 支持的 Python，运行 `python detect_cam_gui.py`。启动摄像头后可调整置信度、切换模型、查看当前帧的分类计数和保存截图。 |
 
-切换模型时只应用最后一次选择的加载结果。加载失败时保留原模型。两个入口均在写入成功后显示截图路径。FPS 按采集处理循环的间隔计算，界面另显示一次完整 `predict` 调用的耗时。这两项指标不能用于推算界面实际刷新率或单独的网络前向耗时。
+切换模型时只应用最后一次选择的加载结果。加载失败时保留原模型。Tkinter 只保存当前相机会话和已加载模型的结果。停止相机或成功切换模型会取消尚未处理的旧截图请求。两个入口均在写入成功后显示截图路径。FPS 按采集处理循环的间隔计算，界面另显示一次完整 `predict` 调用的耗时。这两项指标不能用于推算界面实际刷新率或单独的网络前向耗时。
 
 ## 自定义数据训练模板
 
@@ -15,4 +15,4 @@
 
 ## 离线回归
 
-在含 Tkinter 和 Pillow 的环境中运行 `python -B -m unittest -v test_detection`。[测试](test_detection.py)使用相机和模型替身，覆盖模型加载顺序、相机收尾、截图失败及训练模板行为。
+在含 Tkinter 和 Pillow 的环境中运行 `python -B -m unittest -v test_detection`。[测试](test_detection.py)使用相机和模型替身，覆盖模型加载顺序、相机收尾、切换模型时的截图归属、截图失败及训练模板行为。

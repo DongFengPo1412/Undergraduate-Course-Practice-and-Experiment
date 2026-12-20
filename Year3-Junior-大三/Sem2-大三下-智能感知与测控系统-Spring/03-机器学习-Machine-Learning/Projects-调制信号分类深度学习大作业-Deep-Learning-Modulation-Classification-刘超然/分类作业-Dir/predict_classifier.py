@@ -3,6 +3,7 @@ import torch.nn as nn
 from torchvision import transforms
 from PIL import Image
 import os
+from pathlib import Path
 import sys
 
 # Define model structure matching scratch_train_classifier.py
@@ -33,6 +34,16 @@ class ConstellationCNN(nn.Module):
         x = self.classifier(x)
         return x
 
+def dataset_path():
+    # Prefer a standalone copy beside this assignment. The archive stores the
+    # six image folders once, under Project1. Each version keeps its own model.
+    here = Path(__file__).resolve().parent
+    local = here / "dataset"
+    if local.exists():
+        return local
+    return here.parent.parent / "Project1-调制信号分类-Modulation-Classification" / "src" / "dataset"
+
+
 def predict(image_path):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -41,8 +52,7 @@ def predict(image_path):
     classes = ['8PSK', 'BPSK', 'PAM4', 'QAM16', 'QAM64', 'QPSK']
     
     if not os.path.exists(model_path):
-        print(f"Model file not found: {model_path}")
-        return None, 0.0
+        raise FileNotFoundError(f"Model file not found: {model_path}")
         
     model = ConstellationCNN(num_classes=len(classes)).to(device)
     model.load_state_dict(torch.load(model_path, map_location=device))
@@ -56,8 +66,7 @@ def predict(image_path):
     ])
     
     if not os.path.exists(image_path):
-        print(f"Image not found: {image_path}")
-        return None, 0.0
+        raise FileNotFoundError(f"Image not found: {image_path}")
         
     image = Image.open(image_path)
     image_tensor = transform(image).unsqueeze(0).to(device)
@@ -77,7 +86,7 @@ if __name__ == "__main__":
         predict(sys.argv[1])
     else:
         # Default test predictions for verification (pick a few representative files from original dataset)
-        test_base = r"C:\Users\Liu\Desktop\大三下学期文件\机器学习\分类作业\dataset"
+        test_base = dataset_path()
         test_cases = [
             ("BPSK", "10dB_10.png"),
             ("QPSK", "14dB_25.png"),
@@ -88,16 +97,13 @@ if __name__ == "__main__":
         results = []
         for class_name, img_name in test_cases:
             img_path = os.path.join(test_base, class_name, img_name)
-            if os.path.exists(img_path):
-                pred, conf = predict(img_path)
-                results.append({
-                    "class": class_name,
-                    "file": img_name,
-                    "predicted": pred,
-                    "confidence": conf
-                })
-            else:
-                print(f"Test case file not found: {img_path}")
+            pred, conf = predict(img_path)
+            results.append({
+                "class": class_name,
+                "file": img_name,
+                "predicted": pred,
+                "confidence": conf
+            })
                 
         # Write results to verification_results.json for the report script to consume
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "verification_results.json"), 'w', encoding='utf-8') as f:
