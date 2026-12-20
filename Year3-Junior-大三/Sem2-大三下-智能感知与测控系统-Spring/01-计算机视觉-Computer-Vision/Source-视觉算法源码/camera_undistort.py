@@ -1,7 +1,7 @@
 # camera_undistort.py
 """
 Computer Vision Course Practice 2: Camera Calibration & Lens Undistortion
-Author: 刘超然 (Student ID: 2023060904025)
+Author: 刘超然
 Description:
     Demonstrates camera lens distortion modeling and correction.
     Simulates checkerboard grid lens distortion (barrel distortion) and applies

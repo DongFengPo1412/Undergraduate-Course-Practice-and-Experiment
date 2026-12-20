@@ -1,7 +1,7 @@
 # face_blend.py
 """
 Computer Vision Course Practice 1: Terminator Style Face Blending
-Author: 刘超然 (Student ID: 2023060904025)
+Author: 刘超然
 Description:
     Detects the human face centerline using OpenCV Haar Cascade Classifier,
     and blends the original face photo with a robotic cyborg style image

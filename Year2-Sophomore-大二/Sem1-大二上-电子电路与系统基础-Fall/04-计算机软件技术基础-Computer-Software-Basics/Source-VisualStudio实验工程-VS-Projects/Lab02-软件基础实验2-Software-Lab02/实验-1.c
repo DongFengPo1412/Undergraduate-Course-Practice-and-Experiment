@@ -1,5 +1,5 @@
 //#define _CRT_SECURE_NO_WARNINGS
-///*刘超然-2023060904025-题目1*/
+///*刘超然-题目1*/
 //#include <stdio.h>
 //#include <stdlib.h>
 //#include <string.h>

@@ -65,7 +65,7 @@
 				printf("1\n");
 			break;
 			}*/
-	/*第一次作业-刘超然-2023060904025*/
+	/*第一次作业-刘超然*/
     /*#include<stdio.h>
 	int main()
 	{
@@ -85,7 +85,7 @@
 		t = b; b = c; c = t;
 	}
 	printf("%d %d %d", a, b, c);*/
-    /*第一次作业-刘超然-2023060904025*/
+    /*第一次作业-刘超然*/
     /*#include<stdio.h>
 	int main()
 	{   
@@ -155,7 +155,7 @@
     /*int m, n;
     printf("请输入两个正整数：");
     scanf("%d %d", &m, &n); */
-    /*第二次作业-刘超然-2023060904025*/
+    /*第二次作业-刘超然*/
     /*#include<stdio.h>
     int main()
     {
@@ -176,7 +176,7 @@
 		}
 	}
 	printf("奇数和%d", sum); */
-	/*第二次作业-刘超然-2023060904025*/
+	/*第二次作业-刘超然*/
     /*#include<stdio.h>
     int main()
     {
@@ -228,7 +228,7 @@
 			break;
 		}
 	}*/
-	/*第三次作业-刘超然-2023060904025*/
+	/*第三次作业-刘超然*/
     /*#include<stdio.h>
     int main()
     {
@@ -266,7 +266,7 @@
 		printf("5分硬币=%d\n2分硬币=%d\n1分硬币=%d\n总数=%d\n", a, b, c, sum);
 			}	
     }*/
-	/*第三次作业-刘超然-2023060904025*/
+	/*第三次作业-刘超然*/
 	/*#include<stdio.h>
 	int main()
 	{
@@ -340,7 +340,7 @@ int sum(int n)
 	}
 	return sum;
 }*/
-    /*第四次作业-刘超然-2023060904025*/
+    /*第四次作业-刘超然*/
     /*#include<stdio.h>
 int sign(float n);
 int main()
@@ -366,7 +366,7 @@ int sign(float n)
 	}
 	return n;
 }*/
-    /*第四次作业-刘超然-2023060904025*/
+    /*第四次作业-刘超然*/
     /*#include<stdio.h>
 #include<math.h>
 double dist(double f1, double e1, double f2, double e2);
@@ -407,7 +407,7 @@ double dist(double f1, double e1, double f2, double e2)
 	f = f * n;
 	return(f);
 }*/
-    /*第五次作业-刘超然-2023060904025*/
+    /*第五次作业-刘超然*/
     /*#include<stdio.h>
 int countdigit(int number,int digit);
 int main()
@@ -431,7 +431,7 @@ int countdigit(int number, int digit)
 	}		
 	return sum;
 }*/
-    /*第五次作业-刘超然-2023060904025*/
+    /*第五次作业-刘超然*/
     /*#include<stdio.h>
     #include<math.h>
     double funcos(double e, double x);
@@ -507,7 +507,7 @@ int countdigit(int number, int digit)
 	}
 	for (i = 0; str[i] != '\0'; i++)
 		putchar(str[i]);*/
-    /*第六次作业-刘超然-2023060904025*/
+    /*第六次作业-刘超然*/
 	/*#include<stdio.h>
 int main() 
 {	
@@ -536,7 +536,7 @@ int main()
 	}
 	return 0;
 }*/
-	/*第六次作业-刘超然-2023060904025*/
+	/*第六次作业-刘超然*/
 	/*#include<stdio.h>
 	#define MAXLINE 80
 	int main()
@@ -619,7 +619,7 @@ double sum_diff(double op1, double op2, double* psum, double* pdiff) {
 	*pdiff = op1 - op2;
 	return;
 }*/	
-	/*第七次作业-刘超然-2023060904025*/
+	/*第七次作业-刘超然*/
 	/*#include<stdio.h>	
 #include<math.h>
 void splitfloat(float x, int* intpart, float* fracpart);
@@ -638,7 +638,7 @@ void splitfloat(float x, int* intpart, float* fracpart) {
 	*fracpart = x - *intpart;
 	return;
 }*/
-	/*第七次作业-刘超然-2023060904025*/
+	/*第七次作业-刘超然*/
 	/*#include<stdio.h>
 int search(int list[], int n, int x);
 int main()
@@ -782,7 +782,7 @@ for (i = 1; i <= n; i++) {
 	}
 }
 printf("letter=%d,digit=%d,other=%d", letter, digit, other);*/
-	/*第八次作业-刘超然-2023060904025*/
+	/*第八次作业-刘超然*/
 	/*#include<stdio.h>
 #include<string.h>
 #define MAXLINE 80
@@ -808,7 +808,7 @@ void strmcpy(char* s, char* t, int m)
 	}
 	*p = '\0';
 }*/
-	/*第八次作业-刘超然-2023060904025*/
+	/*第八次作业-刘超然*/
 	/*#include<stdio.h>
 #include<string.h>
 #define MAXLINE 100
@@ -968,7 +968,7 @@ int main()
 	}
 	return 0;
 	}*/
-	/*第九次作业-刘超然-2023060904025*/
+	/*第九次作业-刘超然*/
 	/*typedef struct {
 	int hour, minute, second;
 	}time;
@@ -1006,7 +1006,7 @@ int main()
 	}
 	return 0;
 	}*/
-	/*第九次作业-刘超然-2023060904025*/
+	/*第九次作业-刘超然*/
 	/*typedef struct{
 	float real;
 	float imagnary;
@@ -1022,7 +1022,7 @@ int main() {
 	printf("两个复数之积：%f+%fi", num3.real, num3.imagnary);
 	return 0;
 	}*/
-	/*第十次作业-刘超然-2023060904025*/
+	/*第十次作业-刘超然*/
 	/*int main()
 {
 	FILE* fp;

@@ -43,8 +43,8 @@ Where:
 
 ### Files
 *   **Simulink Model**: [DC_Motor_Open_Loop_Control.slx](Simulation-Labs-%E5%8F%8C%E9%97%AD%E7%8E%AF%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/Source-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-src/DC_Motor_Open_Loop_Control.slx)
-*   [DC motor simulation report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-Motor-Simulation-Reports/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E6%8A%A5%E5%91%8A%EF%BC%88%E4%B8%80%EF%BC%89-%E5%88%98%E8%B6%85%E7%84%B6-2023060904025-Report-Simulation.pdf)
-*   [DC motor bench report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%89%A9%E7%90%86%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-2023060904025%E5%88%98%E8%B6%85%E7%84%B6-%E7%9B%B4%E6%B5%81%E7%94%B5%E6%9C%BA%E5%AE%9E%E9%AA%8C-Lab-Report-Lab-Report.pdf)
+*   [DC motor simulation report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-Motor-Simulation-Reports/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E6%8A%A5%E5%91%8A%EF%BC%88%E4%B8%80%EF%BC%89-%E5%88%98%E8%B6%85%E7%84%B6-Report-Simulation.pdf)
+*   [DC motor bench report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%89%A9%E7%90%86%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-%E5%88%98%E8%B6%85%E7%84%B6-%E7%9B%B4%E6%B5%81%E7%94%B5%E6%9C%BA%E5%AE%9E%E9%AA%8C-Lab-Report-Lab-Report.pdf)
 
 ---
 
@@ -65,4 +65,4 @@ The script [Motor_Mechanical_Characteristics_Plot.m](Simulation-Labs-%E5%8F%8C%E
 ### Files
 *   **Simulink Model**: [AC_Induction_Motor_Open_Loop_Control.slx](Simulation-Labs-%E5%8F%8C%E9%97%AD%E7%8E%AF%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/Source-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-src/AC_Induction_Motor_Open_Loop_Control.slx)
 *   **Plotting Script**: [Motor_Mechanical_Characteristics_Plot.m](Simulation-Labs-%E5%8F%8C%E9%97%AD%E7%8E%AF%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/Source-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-src/Motor_Mechanical_Characteristics_Plot.m)
-*   [Induction motor simulation report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-Motor-Simulation-Reports/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E6%8A%A5%E5%91%8A%EF%BC%88%E4%BA%8C%EF%BC%89-%E5%88%98%E8%B6%85%E7%84%B6-2023060904025-Report-Simulation.pdf)
+*   [Induction motor simulation report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-Motor-Simulation-Reports/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E6%8A%A5%E5%91%8A%EF%BC%88%E4%BA%8C%EF%BC%89-%E5%88%98%E8%B6%85%E7%84%B6-Report-Simulation.pdf)

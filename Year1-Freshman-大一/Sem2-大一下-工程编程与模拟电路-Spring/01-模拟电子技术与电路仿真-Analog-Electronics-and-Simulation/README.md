@@ -4,7 +4,6 @@ This directory contains the academic portfolio for the **Analog Electronics & Si
 
 ## Student Information
 - **Name**: 刘超然 (Chao-Ran Liu)
-- **Student ID**: 2023060904025
 - **Department**: School of Automation Engineering (自动化工程学院)
 - **Major**: Automation (自动化)
 

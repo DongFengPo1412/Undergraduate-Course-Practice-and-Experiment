@@ -1,4 +1,4 @@
-/*刘超然-2023060904025-链队列*/
+/*刘超然-链队列*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>

@@ -1,5 +1,5 @@
 #define _CRT_SECURE_NO_WARNINGS
-/*刘超然-2023060904025 - 题目2*/
+/*刘超然 - 题目2*/
 #include <stdio.h>
 #define MAX 100
 

@@ -1,7 +1,7 @@
 # image_inpainting.py
 """
 Computer Vision Course Practice 1: Image Inpainting & Restoration
-Author: 刘超然 (Student ID: 2023060904025)
+Author: 刘超然
 Description:
     Implements digital image restoration. Specifically, detects scratches/noise on a corrupted image
     (represented as bright white pixels) and applies Fast Marching Method (FMM) to reconstruct

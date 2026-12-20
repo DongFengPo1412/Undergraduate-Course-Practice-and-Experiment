@@ -1,7 +1,7 @@
 # image_stitching.py
 """
 Computer Vision Course Practice 3: Multi-image Panoramic Stitching & Optimization
-Author: 刘超然 (Student ID: 2023060904025)
+Author: 刘超然
 Description:
     Implements panoramic image stitching using SIFT/ORB features, cylindrical projection,
     camera parameters auto-estimation, and progressive alpha blending.
