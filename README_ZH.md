@@ -61,6 +61,8 @@
 
 USART1 DMA 回显分离收发缓冲区。接收启动或重挂失败时，主循环每隔 10 ms 检查一次，待 UART 接收端和 DMA 均就绪后按原模式重试。`5DMAreceive-串口DMA接收/Debug` 中的 ELF 和反汇编清单属于旧版。复现上述逻辑时请使用[当前源码](Year2-Sophomore-%E5%A4%A7%E4%BA%8C/Sem2-%E5%A4%A7%E4%BA%8C%E4%B8%8B-%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%A1%AC%E4%BB%B6-Spring/02-%E5%BE%AE%E6%9C%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F-Micro-Embedded-Systems/5DMAreceive-%E4%B8%B2%E5%8F%A3DMA%E6%8E%A5%E6%94%B6/Core/Src/main.c)和配套 STM32 HAL 工程。计算机视觉示例采用预设镜头参数与 OpenCV 全景拼接，按有效像素外接矩形裁边。
 
+通信仿真中，`QPSK_BER_Analysis.m` 扫描高斯白噪声信道的信噪比并绘制误符号率（SER）。T14 的 BPSK 示例计算误比特率（BER），CRC-8 仿真统计漏检帧占全部帧的比例。请在各模型所在目录运行对应脚本，需 MATLAB、Simulink 和 Communications Toolbox。
+
 ## 验证边界
 
 `tests/` 包含相机校正、图像路径、数据划分、电池数据读取和串口 DMA 回调测试。固定划分用于新训练，归档权重和历史实验结果保持原样。

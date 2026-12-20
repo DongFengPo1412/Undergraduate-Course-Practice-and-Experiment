@@ -1,13 +1,16 @@
-clear;
-EbNo = 0:2:10; % SNR 的范围
-BIT=16;
-ber = berawgn(EbNo,'qam',16);
-pmissed = zeros(1, length(EbNo));
-for ii = 1:length(EbNo) % 依次仿真不同 EbN0 下的 BER
- BER = ber(ii); % 赋值给 BSC 信道模块中的 BER
- out = sim('CRC3_sim');     % 返回 SimulationOutput 对象
- MissedFrame = out.MissedFrame; % 从对象中取出信号
- pmissed(ii) = MissedFrame(end)/length(MissedFrame);
+% CRC-8 over 16-bit frames. Use the BER of 16-QAM for the binary channel.
+model = 'CRC_Error_Control_Sim';
+load_system(fullfile(fileparts(mfilename('fullpath')), [model '.slx']));
+EbNo = 0:2:10;
+ber = berawgn(EbNo, 'qam', 16);
+pmissed = zeros(size(EbNo));
+for ii = 1:numel(EbNo)
+    in = Simulink.SimulationInput(model);
+    in = in.setVariable('BIT', 16);
+    in = in.setVariable('BER', ber(ii));
+    out = sim(in);
+    missed = out.MissedFrame;
+    pmissed(ii) = missed(end) / numel(missed);
 end
 semilogy(EbNo, pmissed, '-ko');
 title('Simulink CRC-8 检错性能')

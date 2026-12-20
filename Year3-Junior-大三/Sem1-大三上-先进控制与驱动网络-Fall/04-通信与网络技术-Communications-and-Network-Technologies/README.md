@@ -21,16 +21,17 @@ The portfolio covers core communications and computer network engineering design
 
 ## 1. Communications Simulation Labs (物理层与数据链路层)
 
-The simulation labs explore digital carrier transmission systems and error detection codes implemented in MATLAB and Simulink.
+Run each script from its own folder in MATLAB with Simulink and Communications Toolbox. The scripts load the adjacent models and read the simulation results. The three sweeps were checked with R2023b.
 
 ### A. QPSK Digital Carrier Transmission
-*   **Concepts**: Principles of Binary Phase Shift Keying (BPSK) and Quadrature Phase Shift Keying (QPSK) modulators/demodulators. Evaluating bit error rate (BER) performance under Additive White Gaussian Noise (AWGN) channels.
+*   **Measurement** — The QPSK model compares integer symbols. The historical filename `QPSK_BER_Analysis.m` is retained, but the curve shows symbol error rate (SER). At one sample per symbol the script sets the active AWGN SNR from −10 to 10 dB in 2 dB steps. It disables the display sinks during the sweep without saving changes to the model.
+*   **BPSK reference** — The separate `BPSKzijian.m` example uses the adjacent `T14_Sim_BPSK_5.slx` model and reports bit error rate (BER) against Eb/N0.
 *   **Simulink Model**: [QPSK_Carrier_Transmission_Sim.slx](Simulation-Labs-%E9%80%9A%E4%BF%A1%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/src/QPSK_Carrier_Transmission_Sim.slx)
 *   **MATLAB Script**: [QPSK_BER_Analysis.m](Simulation-Labs-%E9%80%9A%E4%BF%A1%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/src/QPSK_BER_Analysis.m)
 *   **Report**: [Simulation_Lab_Report_1_Carrier_Transmission.pdf](Simulation-Labs-%E9%80%9A%E4%BF%A1%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/docs/Simulation_Lab_Report_1_Carrier_Transmission.pdf)
 
 ### B. CRC Link Layer Error Control Coding
-*   **Concepts**: Modulo-2 binary polynomial arithmetic. For a generator polynomial $G(X) = X^3 + X^2 + 1$ (represented as `1101` in binary), the frame data $C(X)$ is multiplied by $X^3$ and divided by $G(X)$ to yield the remainder $R(X)$ appended as the checksum bits.
+*   **Configuration** — Both CRC blocks use the CRC-8 polynomial $x^8+x^5+x^4+1$ (`100110001`) with 16-bit input frames. The script sets the binary symmetric channel error probability from the theoretical 16-QAM BER and reports undetected errors as a fraction of all frames.
 *   **Simulink Model**: [CRC_Error_Control_Sim.slx](Simulation-Labs-%E9%80%9A%E4%BF%A1%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/src/CRC_Error_Control_Sim.slx)
 *   **MATLAB Script**: [CRC_Encoding_Decoding.m](Simulation-Labs-%E9%80%9A%E4%BF%A1%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/src/CRC_Encoding_Decoding.m)
 *   **Report**: [Simulation_Lab_Report_2_CRC_Coding.pdf](Simulation-Labs-%E9%80%9A%E4%BF%A1%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/docs/Simulation_Lab_Report_2_CRC_Coding.pdf)

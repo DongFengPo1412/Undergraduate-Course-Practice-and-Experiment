@@ -1,10 +1,17 @@
-%% BPSK
-clear;
-close all;
-EbN0_all = -10:2:10; % SNR 的范围
-for i = 1:length(EbN0_all)
-    EbN0 = EbN0_all(i);
-    sim('test_BPSK');
+% Use the adjacent T14 example (EbN0 input, ErrorVec output).
+model = 'T14_Sim_BPSK_5';
+load_system(fullfile(fileparts(mfilename('fullpath')), [model '.slx']));
+EbN0_all = -10:2:10;
+ber_sim = zeros(size(EbN0_all));
+for i = 1:numel(EbN0_all)
+    in = Simulink.SimulationInput(model);
+    in = in.setVariable('EbN0', EbN0_all(i));
+    % Some versions of Error Rate Calculation write directly to the workspace.
+    clear ErrorVec
+    out = sim(in);
+    if ismember('ErrorVec', who(out))
+        ErrorVec = out.ErrorVec;
+    end
     ber_sim(i) = ErrorVec(1);
 end
 ber_theory = 1/2*erfc(sqrt(10.^(EbN0_all/10))); % AWGN信道下BPSK理论误码率

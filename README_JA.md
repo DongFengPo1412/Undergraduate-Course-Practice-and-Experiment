@@ -61,6 +61,8 @@
 
 USART1 の DMA エコーでは送受信バッファを分けています。受信の開始や再設定に失敗すると、メインループが 10 ms ごとに状態を確認し、UART の受信部と DMA の両方が使用可能になってから元のモードで受信を再開します。`5DMAreceive-串口DMA接收/Debug` の ELF と逆アセンブルリストは旧版です。上記の動作を再現するには[現行のソース](Year2-Sophomore-%E5%A4%A7%E4%BA%8C/Sem2-%E5%A4%A7%E4%BA%8C%E4%B8%8B-%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%A1%AC%E4%BB%B6-Spring/02-%E5%BE%AE%E6%9C%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F-Micro-Embedded-Systems/5DMAreceive-%E4%B8%B2%E5%8F%A3DMA%E6%8E%A5%E6%94%B6/Core/Src/main.c)と対応する STM32 HAL プロジェクトを使用してください。画像処理の演習では、設定済みのレンズパラメータと OpenCV のパノラマ合成を用い、有効画素の外接矩形で切り抜きます。
 
+通信実験の `QPSK_BER_Analysis.m` は AWGN チャネルの信号対雑音比を変え、シンボル誤り率（SER）を描画します。T14 の BPSK 例ではビット誤り率（BER）を、CRC-8 では全フレームに占める誤りの見逃し率を求めます。MATLAB、Simulink、Communications Toolbox を使用し、各モデルと同じフォルダーで対応するスクリプトを実行してください。
+
 ## 検証範囲
 
 `tests/` ではカメラの歪み補正、画像パス、データ分割、電池データの読み込み、UART DMA のコールバックを検証します。固定シードによる分割は新たな学習に適用します。保存済みの重みと過去の実験結果はそのままです。
