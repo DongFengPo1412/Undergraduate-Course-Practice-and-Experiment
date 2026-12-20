@@ -31,12 +31,11 @@ def distort_image(img, k1=-0.2, k2=0.05, p1=0.0, p2=0.0):
     camera_matrix = np.array([[f, 0, cx], [0, f, cy], [0, 0, 1]], dtype=np.float32)
     dist_coeffs = np.array([k1, k2, p1, p2, 0.0], dtype=np.float32)
     
-    # Map coordinates
-    mapx, mapy = cv2.initUndistortRectifyMap(camera_matrix, dist_coeffs, None, camera_matrix, (w, h), cv2.CV_32FC1)
-    
-    # Remap is the reverse mapping, so to DISTORT an image we need to warp it.
-    # Note: OpenCV initUndistortRectifyMap maps from undistorted to distorted (which is what we want for backward mapping).
-    distorted = cv2.remap(img, mapx, mapy, cv2.INTER_LINEAR)
+    # Each distorted output pixel samples the corresponding ideal image point.
+    yy, xx = np.indices((h, w), dtype=np.float32)
+    pixels = np.stack((xx, yy), axis=-1).reshape(-1, 1, 2)
+    ideal = cv2.undistortPoints(pixels, camera_matrix, dist_coeffs, P=camera_matrix)
+    distorted = cv2.remap(img, ideal.reshape(h, w, 2), None, cv2.INTER_LINEAR)
     return distorted, camera_matrix, dist_coeffs
 
 def run_undistort_demo():

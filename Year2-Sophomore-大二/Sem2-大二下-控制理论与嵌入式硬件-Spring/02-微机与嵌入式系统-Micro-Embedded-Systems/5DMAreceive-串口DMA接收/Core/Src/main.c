@@ -46,6 +46,11 @@
 
 /* USER CODE BEGIN PV */
 uint8_t receiveData[50];
+static uint8_t txData[sizeof receiveData];
+static uint8_t nextData[sizeof receiveData];
+static uint16_t nextSize;
+static volatile uint32_t droppedEchoes;
+static volatile uint32_t receiveErrors;
 GPIO_PinState state;
 extern DMA_HandleTypeDef hdma_usart1_rx;
 extern DMA_HandleTypeDef hdma_usart1_tx;
@@ -59,11 +64,58 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* USART1 and its DMA streams have the same preemption priority.
+ * HAL owns txData until the USART TC interrupt. Keep one pending frame. */
+static void StartEcho(const uint8_t *data, uint16_t size)
+{
+  memcpy(txData, data, size);
+  if (HAL_UART_Transmit_DMA(&huart1, txData, size) != HAL_OK) {
+    ++droppedEchoes;
+  }
+}
+
+static void QueueEcho(uint16_t size)
+{
+  if (size == 0 || size > sizeof receiveData) {
+    ++droppedEchoes;
+  } else if (huart1.gState == HAL_UART_STATE_READY) {
+    /* A failed DMA transfer can return to READY without a TC callback. */
+    if (nextSize != 0) {
+      ++droppedEchoes;
+      nextSize = 0;
+    }
+    StartEcho(receiveData, size);
+  } else if (huart1.gState == HAL_UART_STATE_BUSY_TX && nextSize == 0) {
+    memcpy(nextData, receiveData, size);
+    nextSize = size;
+  } else {
+    ++droppedEchoes;
+  }
+}
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+{
+  if (huart->Instance == USART1 && nextSize != 0) {
+    uint16_t size = nextSize;
+    nextSize = 0;
+    StartEcho(nextData, size);
+  }
+}
+
+static void StartIdleReceive(void)
+{
+  if (HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveData, sizeof receiveData) == HAL_OK) {
+    __HAL_DMA_DISABLE_IT(&hdma_usart1_rx, DMA_IT_HT);
+  } else {
+    ++receiveErrors;
+  }
+}
+
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
   if (huart->Instance == USART1)
   {
-    HAL_UART_Transmit_DMA(&huart1, receiveData, 2);
+    QueueEcho(2);
     state = GPIO_PIN_SET;
     if (receiveData[1] == '0') {
       state = GPIO_PIN_RESET;
@@ -71,15 +123,14 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     if (receiveData[0] == 'G') {
       HAL_GPIO_WritePin(GPIOI, GPIO_PIN_1, state);
     }
-    HAL_UART_Receive_DMA(&huart1, receiveData, 2);
+    if (HAL_UART_Receive_DMA(&huart1, receiveData, 2) != HAL_OK) ++receiveErrors;
   }
 }
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
   if(huart->Instance == USART1){
-    HAL_UART_Transmit_DMA(&huart1, receiveData, Size);
-    HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveData, sizeof(receiveData));
-    __HAL_DMA_DISABLE_IT(&hdma_usart1_rx, DMA_IT_HT);
+    QueueEcho(Size);
+    StartIdleReceive();
   }
 }
 /* USER CODE END 0 */
@@ -116,8 +167,7 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart1,receiveData,sizeof(receiveData));
-  __HAL_DMA_DISABLE_IT(&hdma_usart1_rx,DMA_IT_HT);
+  StartIdleReceive();
   /* USER CODE END 2 */
 
   /* Infinite loop */

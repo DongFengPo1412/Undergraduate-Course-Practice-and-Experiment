@@ -57,6 +57,8 @@ The collection includes personal assignments, team experiments, instructor examp
 
 Enter a course directory and select MATLAB/Simulink, PLECS, Vivado, STM32CubeIDE, or Python from its actual project files; there is no repository-wide build command. Check datasets, external libraries, and hardware separately. The control and motor courses link to the original lab reports. The pattern recognition course links to the MATLAB examples and LIBSVM files.
 
+The checkerboard demo now synthesizes lens distortion before correction. The modulation scripts share a checkpoint path and report its SHA-256. USART1 DMA echo uses separate receive and transmit buffers.
+
 ## Verification boundaries
 
 This maintenance repairs machine-local and renamed-path references and removes overstated overview claims. It stops tracking 296 confirmed IDE/native build intermediates while preserving every local file and prior Git history. The SOH entry point now defines its script path and rejects invalid input; two loader cases passed. No model retraining, bulk course simulation, flashing, or repeated laboratory experiment was performed.

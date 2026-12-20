@@ -4,6 +4,8 @@ import torch.nn as nn
 from torchvision import transforms
 from PIL import Image
 import os
+import hashlib
+import io
 import sys
 
 class ConstellationCNN(nn.Module):
@@ -45,7 +47,10 @@ def predict(image_path):
         return
         
     model = ConstellationCNN(num_classes=len(classes)).to(device)
-    model.load_state_dict(torch.load(model_path, map_location=device))
+    with open(model_path, "rb") as checkpoint:
+        weights = checkpoint.read()
+    print(f"Loading {model_path}  SHA-256 {hashlib.sha256(weights).hexdigest()}")
+    model.load_state_dict(torch.load(io.BytesIO(weights), map_location=device, weights_only=True))
     model.eval()
     
     transform = transforms.Compose([

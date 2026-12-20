@@ -5,6 +5,7 @@ import torch.optim as optim
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
 import os
+import hashlib
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -120,8 +121,10 @@ def main():
     print("Training completed!")
     
     # Save model weights
-    torch.save(model.state_dict(), "modulation_model.pth")
-    print("Model saved to modulation_model.pth")
+    model_path = os.path.join(current_dir, "modulation_model.pth")
+    torch.save(model.state_dict(), model_path)
+    with open(model_path, "rb") as checkpoint:
+        print(f"Saved {model_path}  SHA-256 {hashlib.sha256(checkpoint.read()).hexdigest()}")
     
     # 5. Plot training curves
     plt.figure(figsize=(10, 4))
@@ -142,9 +145,10 @@ def main():
     plt.legend()
     
     plt.tight_layout()
-    plt.savefig("training_curves.png", dpi=150)
+    curves_path = os.path.join(current_dir, "training_curves.png")
+    plt.savefig(curves_path, dpi=150)
     plt.close()
-    print("Training curves saved as training_curves.png")
+    print(f"Training curves saved as {curves_path}")
 
 if __name__ == "__main__":
     main()
