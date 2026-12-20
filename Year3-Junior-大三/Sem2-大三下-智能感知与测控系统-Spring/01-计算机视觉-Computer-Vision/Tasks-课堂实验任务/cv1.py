@@ -1,12 +1,24 @@
 import cv2
 import numpy as np
 import mediapipe as mp
+from pathlib import Path
+
+
+ASSETS = Path(__file__).resolve().parents[1] / "Source-视觉算法源码" / "Assets"
+
+
+def read_image(path):
+    try:
+        data = np.fromfile(str(path), dtype=np.uint8)
+    except OSError:
+        return None
+    return cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
 
 
 def create_half_half_blend(original_path, style_path, output_path):
     # 1. 读取两张图片
-    img_orig = cv2.imread("C:\\Users\\Administrator\\Desktop\\cv\\1\\origin.png")
-    img_style = cv2.imread("C:\\Users\\Administrator\\Desktop\\cv\\1\\style.png")
+    img_orig = read_image(original_path)
+    img_style = read_image(style_path)
 
     if img_orig is None or img_style is None:
         print("错误：无法读取图片，请检查路径。")
@@ -73,7 +85,10 @@ def create_half_half_blend(original_path, style_path, output_path):
     result = np.clip(blended_f, 0, 255).astype(np.uint8)
 
     # 6. 保存并展示结果
-    cv2.imwrite(output_path, result)
+    ok, encoded = cv2.imencode(Path(output_path).suffix, result)
+    if not ok:
+        raise OSError(f"无法编码图片 {output_path}")
+    encoded.tofile(str(output_path))
     print(f"处理完成！合成图片已保存至: {output_path}")
 
     # (可选) 弹出窗口预览，按任意键关闭
@@ -84,9 +99,8 @@ def create_half_half_blend(original_path, style_path, output_path):
 
 # ================= 运行测试 =================
 if __name__ == "__main__":
-    # 请在这里替换为你的图片路径
-    ORIGINAL_IMG = "original.jpg"  # 原图
-    STYLE_IMG = "style.jpg"  # 风格图（如动漫或机械风）
+    ORIGINAL_IMG = ASSETS / "input.jpg"
+    STYLE_IMG = ASSETS / "style_cyborg.jpg"
     OUTPUT_IMG = "final_result.jpg"  # 输出合成图的名称
 
     create_half_half_blend(ORIGINAL_IMG, STYLE_IMG, OUTPUT_IMG)

@@ -1,6 +1,10 @@
 """Self-contained checks of the maintained camera and classifier examples."""
 import ast
+import json
 import runpy
+import sys
+import tempfile
+from unittest.mock import MagicMock, patch
 import unittest
 from pathlib import Path
 
@@ -40,3 +44,54 @@ class CourseExamples(unittest.TestCase):
             expected = ("torch.save(model.state_dict(), model_path)" if name.startswith("train")
                         else "open(model_path, 'rb')")
             self.assertIn(expected, calls)
+
+    def test_classifier_split_is_reproducible(self):
+        import torch
+        from torchvision.datasets import ImageFolder
+
+        module = runpy.run_path(str(CLASSIFIER / "train_classifier.py"))
+        dataset = ImageFolder(CLASSIFIER / "dataset")
+        with tempfile.TemporaryDirectory() as directory, torch.random.fork_rng(devices=[]):
+            path = Path(directory) / "split.json"
+            reports = []
+            for seed in (7, 123):
+                torch.random.default_generator.manual_seed(seed)
+                train, test = module["split_dataset"](dataset)
+                module["save_split"](path, train, test)
+                reports.append(json.loads(path.read_text(encoding="utf-8")))
+        self.assertEqual(reports[0], reports[1])
+        train, test = reports[0]["train"], reports[0]["test"]
+        self.assertEqual((len(train), len(test)), (2400, 600))
+        self.assertEqual(len(set(train + test)), len(dataset))
+        self.assertTrue(all((dataset.root / p).is_file() and not Path(p).is_absolute()
+                            for p in train + test))
+
+    def test_blend_uses_supplied_paths(self):
+        script = next(CAMERA.parents[1].glob("Tasks-*/cv1.py"))
+        mp = MagicMock()
+        detector = mp.solutions.face_detection.FaceDetection.return_value.__enter__.return_value
+        detector.process.return_value.detections = []
+        with patch.dict(sys.modules, {"mediapipe": mp}), tempfile.TemporaryDirectory() as directory:
+            demo = runpy.run_path(str(script))
+            for name in ("input.jpg", "style_cyborg.jpg"):
+                self.assertIsNotNone(demo["read_image"](demo["ASSETS"] / name))
+            left, right, result = [Path(directory) / f"{s}.png" for s in "左右图"]
+            for path, level in [(left, 25), (right, 210)]:
+                img = np.full((64, 240, 3), level, np.uint8)
+                cv2.imencode(".png", img)[1].tofile(str(path))
+            with patch.object(cv2, "imshow"), patch.object(cv2, "waitKey"), patch.object(cv2, "destroyAllWindows"):
+                demo["create_half_half_blend"](left, right, result)
+            image = demo["read_image"](result)
+            self.assertLess(abs(int(image[0, 0, 0]) - 25), 2)
+            self.assertLess(abs(int(image[0, -1, 0]) - 210), 2)
+
+    def test_archived_battery_input(self):
+        script = next(CLASSIFIER.parents[1].glob("Projects-*/回归作业-Dir/preprocess_data.py"))
+        demo = runpy.run_path(str(script))
+        with patch.object(np, "savez") as save:
+            demo["main"]()
+        save.assert_called_once()
+        for key in ("train", "test"):
+            x, y = (save.call_args.kwargs[k + "_" + key] for k in ("X", "y"))
+            self.assertGreater(len(y), 0)
+            self.assertEqual(x.shape, (len(y), 4))

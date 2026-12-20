@@ -57,10 +57,12 @@ The collection includes personal assignments, team experiments, instructor examp
 
 Enter a course directory and select MATLAB/Simulink, PLECS, Vivado, STM32CubeIDE, or Python from its actual project files; there is no repository-wide build command. Check datasets, external libraries, and hardware separately. The control and motor courses link to the original lab reports. The pattern recognition course links to the MATLAB examples and LIBSVM files.
 
-The checkerboard demo now synthesizes lens distortion before correction. The modulation scripts share a checkpoint path and report its SHA-256. USART1 DMA echo uses separate receive and transmit buffers.
+The checkerboard example applies lens distortion before correction. The face blend accepts image paths, and SOH preprocessing reads the archived battery data. Modulation training and prediction share a checkpoint path and report its SHA-256. New training runs use seed 42 for the 80/20 train/test split and save relative sample paths in `modulation_split.json` beside the checkpoint.
+
+USART1 DMA echo uses separate receive and transmit buffers. If starting or rearming reception fails, the main loop checks every 10 ms and retries in the original mode once both UART RX and DMA are ready.
 
 ## Verification boundaries
 
-This maintenance repairs machine-local and renamed-path references and removes overstated overview claims. It stops tracking 296 confirmed IDE/native build intermediates while preserving every local file and prior Git history. The SOH entry point now defines its script path and rejects invalid input; two loader cases passed. No model retraining, bulk course simulation, flashing, or repeated laboratory experiment was performed.
+The checks in `tests/` cover camera correction, image paths, dataset splits, battery inputs and UART DMA callbacks. The fixed split applies to new training runs. Archived weights and historical results are unchanged.
 
 See [LICENSE](LICENSE) for the MIT text; instructor material, third-party code, images, and data retain their own rights and licenses.

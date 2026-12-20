@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import openpyxl
 import numpy as np
 
@@ -34,7 +35,8 @@ def load_battery_data(file_path):
     return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
 
 def main():
-    data_dir = r"C:\Users\Liu\Desktop\大三下学期文件\机器学习\回归作业\CLACEdata"
+    data_dir = (Path(__file__).resolve().parents[2]
+                / "Project2-电池SOH健康度回归-Battery-SOH-Regression" / "src" / "CLACEdata")
     scratch_dir = os.path.dirname(os.path.abspath(__file__))
     
     train_files = [
@@ -55,7 +57,7 @@ def main():
             X_train_list.append(X_f)
             y_train_list.append(y_f)
         else:
-            print(f"Warning: Train file not found: {fp}")
+            raise FileNotFoundError(fp)
             
     X_train = np.vstack(X_train_list)
     y_train = np.concatenate(y_train_list)

@@ -6,12 +6,36 @@ from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
 import os
 import hashlib
+import json
+from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
 # Configure matplotlib for headless environment
 import matplotlib
 matplotlib.use('Agg')
+
+SPLIT_SEED = 42
+
+
+def split_dataset(dataset):
+    train_size = int(0.8 * len(dataset))
+    return random_split(dataset, [train_size, len(dataset) - train_size],
+                        generator=torch.Generator().manual_seed(SPLIT_SEED))
+
+
+def save_split(path, train_set, test_set):
+    dataset = train_set.dataset
+
+    def filenames(subset):
+        return [Path(dataset.samples[i][0]).relative_to(dataset.root).as_posix()
+                for i in subset.indices]
+
+    manifest = {"seed": SPLIT_SEED, "classes": dataset.class_to_idx,
+                "train": filenames(train_set), "test": filenames(test_set)}
+    Path(path).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                          encoding="utf-8")
+
 
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -38,9 +62,7 @@ def main():
     print(f"Total dataset size: {len(dataset)}")
     
     # 2. Split dataset into train (80%) and test (20%)
-    train_size = int(0.8 * len(dataset))
-    test_size = len(dataset) - train_size
-    train_dataset, test_dataset = random_split(dataset, [train_size, test_size])
+    train_dataset, test_dataset = split_dataset(dataset)
     
     train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True)
     test_loader = DataLoader(test_dataset, batch_size=64, shuffle=False)
@@ -123,6 +145,7 @@ def main():
     # Save model weights
     model_path = os.path.join(current_dir, "modulation_model.pth")
     torch.save(model.state_dict(), model_path)
+    save_split(Path(current_dir) / "modulation_split.json", train_dataset, test_dataset)
     with open(model_path, "rb") as checkpoint:
         print(f"Saved {model_path}  SHA-256 {hashlib.sha256(checkpoint.read()).hexdigest()}")
     

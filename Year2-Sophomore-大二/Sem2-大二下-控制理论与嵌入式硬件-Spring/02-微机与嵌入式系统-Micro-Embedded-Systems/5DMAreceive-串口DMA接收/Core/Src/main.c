@@ -51,6 +51,10 @@ static uint8_t nextData[sizeof receiveData];
 static uint16_t nextSize;
 static volatile uint32_t droppedEchoes;
 static volatile uint32_t receiveErrors;
+static volatile uint32_t retrySince;
+static volatile uint8_t retryPending;
+static volatile uint8_t fixedLength;
+#define RX_RETRY_MS 10U
 GPIO_PinState state;
 extern DMA_HandleTypeDef hdma_usart1_rx;
 extern DMA_HandleTypeDef hdma_usart1_tx;
@@ -78,7 +82,8 @@ static void QueueEcho(uint16_t size)
 {
   if (size == 0 || size > sizeof receiveData) {
     ++droppedEchoes;
-  } else if (huart1.gState == HAL_UART_STATE_READY) {
+  } else if (huart1.gState == HAL_UART_STATE_READY &&
+             hdma_usart1_tx.State == HAL_DMA_STATE_READY) {
     /* A failed DMA transfer can return to READY without a TC callback. */
     if (nextSize != 0) {
       ++droppedEchoes;
@@ -102,13 +107,62 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
   }
 }
 
-static void StartIdleReceive(void)
+static void ScheduleReceiveRetry(void)
 {
-  if (HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveData, sizeof receiveData) == HAL_OK) {
-    __HAL_DMA_DISABLE_IT(&hdma_usart1_rx, DMA_IT_HT);
-  } else {
-    ++receiveErrors;
+  ++receiveErrors;
+  retrySince = HAL_GetTick();
+  retryPending = 1;
+}
+
+/* Normal DMA mode. Called by equal-priority callbacks or with IRQs masked. */
+static void StartReceive(uint8_t fixed)
+{
+  fixedLength = fixed;
+  if (huart1.RxState != HAL_UART_STATE_READY ||
+      hdma_usart1_rx.State != HAL_DMA_STATE_READY) {
+    ScheduleReceiveRetry();
+    return;
   }
+  HAL_StatusTypeDef status = fixed
+      ? HAL_UART_Receive_DMA(&huart1, receiveData, 2)
+      : HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveData, sizeof receiveData);
+  if (status != HAL_OK) {
+    ScheduleReceiveRetry();
+    return;
+  }
+  if (!fixed) __HAL_DMA_DISABLE_IT(&hdma_usart1_rx, DMA_IT_HT);
+  retryPending = 0;
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+  if (huart != &huart1 || huart->RxState != HAL_UART_STATE_READY) return;
+  /* The F7 HAL can end UART reception on a DMA error but leave DMAR
+   * enabled. Finish that orphaned RX transfer without aborting TX. */
+  if ((huart->Instance->CR3 & USART_CR3_DMAR) != 0U) {
+    HAL_UART_AbortReceive_IT(huart);
+  }
+  ScheduleReceiveRetry();
+}
+
+static void RetryReceive(void)
+{
+  if (!retryPending) return;
+  uint32_t mask = __get_PRIMASK();
+  __disable_irq();
+  uint32_t now = HAL_GetTick();
+  if (retryPending && (uint32_t)(now - retrySince) >= RX_RETRY_MS) {
+    retrySince = now;
+    /* An asynchronous DMA abort can outlive the UART state transition. */
+    if (huart1.RxState == HAL_UART_STATE_READY &&
+        hdma_usart1_rx.State == HAL_DMA_STATE_READY) {
+      __HAL_UART_CLEAR_FLAG(&huart1, UART_CLEAR_OREF | UART_CLEAR_NEF |
+                                    UART_CLEAR_PEF | UART_CLEAR_FEF);
+      __HAL_UART_SEND_REQ(&huart1, UART_RXDATA_FLUSH_REQUEST);
+      StartReceive(fixedLength);
+    }
+  }
+  __set_PRIMASK(mask);
 }
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
@@ -123,14 +177,14 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     if (receiveData[0] == 'G') {
       HAL_GPIO_WritePin(GPIOI, GPIO_PIN_1, state);
     }
-    if (HAL_UART_Receive_DMA(&huart1, receiveData, 2) != HAL_OK) ++receiveErrors;
+    StartReceive(1);
   }
 }
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
   if(huart->Instance == USART1){
     QueueEcho(Size);
-    StartIdleReceive();
+    StartReceive(0);
   }
 }
 /* USER CODE END 0 */
@@ -167,7 +221,10 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  StartIdleReceive();
+  uint32_t mask = __get_PRIMASK();
+  __disable_irq();
+  StartReceive(0);
+  __set_PRIMASK(mask);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -177,6 +234,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    RetryReceive();
+    __WFI();
   }
   /* USER CODE END 3 */
 }
