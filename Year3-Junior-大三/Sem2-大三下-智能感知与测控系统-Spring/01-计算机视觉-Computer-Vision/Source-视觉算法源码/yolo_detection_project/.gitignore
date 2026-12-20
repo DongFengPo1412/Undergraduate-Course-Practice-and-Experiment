@@ -1,0 +1,27 @@
+# Python编译缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyCharm 配置
+.idea/
+
+# 虚拟环境与系统文件
+.venv/
+venv/
+env/
+.env
+conda/
+
+# YOLO 自动下载的权重文件 (防止体积过大提交到Git)
+*.pt
+
+# 日志与临时文件
+*.log
+*.tmp
+*.screenshot.jpg
+*.jpg
+*.png
+*.onnx
+runs/
+my_custom_dataset/
