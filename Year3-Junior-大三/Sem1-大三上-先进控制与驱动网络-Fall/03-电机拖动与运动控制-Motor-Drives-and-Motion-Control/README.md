@@ -11,10 +11,12 @@ The course covers MATLAB/Simulink models of separately excited DC motors and thr
 ```
 03-电机拖动与运动控制-Motor-Drives-and-Motion-Control/
 ├── Simulation-Labs-双闭环系统仿真/Source-仿真模型-src/
-│   ├── DC_Motor_Open_Loop_Control.slx
+│   ├── DC_Motor_Open_Loop_Control.slx  (damaged archive copy)
 │   ├── AC_Induction_Motor_Open_Loop_Control.slx
 │   └── Motor_Mechanical_Characteristics_Plot.m
 ├── Simulation-Labs-仿真模型-Simulation-Models/
+│   ├── dc1_op_unlinked_R2016a.slx
+│   └── dc1_op_unlinked_R2016a_alt.slx
 └── Reports-电机拖动实验报告/
     ├── Reports-电机拖动仿真实验报告-Motor-Simulation-Reports/
     └── Reports-物理实验报告/
@@ -42,7 +44,11 @@ Where:
 2.  **Field Weakening Control (弱磁调速)**: Reducing the excitation current (and hence flux $\Phi$) while keeping $U$ at rated. The no-load speed rises, and the slope of the curve increases, making the mechanical characteristics softer.
 
 ### Files
-*   **Simulink Model**: [DC_Motor_Open_Loop_Control.slx](Simulation-Labs-%E5%8F%8C%E9%97%AD%E7%8E%AF%E7%B3%BB%E7%BB%9F%E4%BB%BF%E7%9C%9F/Source-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-src/DC_Motor_Open_Loop_Control.slx)
+*   **DC machine models** (Simulink with Specialized Power Systems). Choose a copy by its saved release and open it in a separate working folder.
+    *   R2023b — [dc1_op_unlinked_R2016a_alt.slx](Simulation-Labs-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-Simulation-Models/dc1_op_unlinked_R2016a_alt.slx) — start here for the connected model.
+    *   R2016a — [dc1_op_unlinked_R2016a.slx](Simulation-Labs-%E4%BB%BF%E7%9C%9F%E6%A8%A1%E5%9E%8B-Simulation-Models/dc1_op_unlinked_R2016a.slx) — wiring exercise with open ports, including the DC machine input.
+*   **Load torque.** The R2016a model reads `TeN` from the MATLAB workspace. To reproduce the load setting in the R2023b copy, run `TeN = 20.46;` before starting the R2016a model. Both use the same five load multipliers. The R2023b copy already contains the numeric value.
+*   **Archive note.** `DC_Motor_Open_Loop_Control.slx` contains only zero bytes. Its original contents are unavailable. The two models above are separate course files.
 *   [DC motor simulation report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-Motor-Simulation-Reports/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E4%BB%BF%E7%9C%9F%E6%8A%A5%E5%91%8A%EF%BC%88%E4%B8%80%EF%BC%89-%E5%88%98%E8%B6%85%E7%84%B6-Report-Simulation.pdf)
 *   [DC motor bench report (PDF)](Reports-%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Reports-%E7%89%A9%E7%90%86%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/%E7%94%B5%E6%9C%BA%E6%8B%96%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A-%E5%88%98%E8%B6%85%E7%84%B6-%E7%9B%B4%E6%B5%81%E7%94%B5%E6%9C%BA%E5%AE%9E%E9%AA%8C-Lab-Report-Lab-Report.pdf)
 

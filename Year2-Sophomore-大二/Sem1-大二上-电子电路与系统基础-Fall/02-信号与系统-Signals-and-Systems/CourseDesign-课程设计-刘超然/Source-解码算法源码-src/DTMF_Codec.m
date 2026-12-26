@@ -1,9 +1,10 @@
-n = 0:1000; % 调整采样点范围
-fs = 8000; % 采样频率
-duration = 0.3; % 每个音符持续时间（秒）
-frequencies = [0.7217, 1.0247; 0.5346, 0.9273; 0.5346, 1.0247; 0.5346, 1.1328; 
-               0.5906, 0.9273; 0.5906, 1.0247; 0.5906, 1.1328; 0.6535, 0.9273;
-               0.6535, 1.0247; 0.6535, 1.1328];
+n = 0:1000; % 每段 1001 个样本
+fs = 8000; % 采样率 (Hz)
+% 数字 0 至 9 对应的低频和高频 (Hz)，转换成弧度/样本后合成
+tone_hz = [941, 1336; 697, 1209; 697, 1336; 697, 1477;
+           770, 1209; 770, 1336; 770, 1477; 852, 1209;
+           852, 1336; 852, 1477];
+frequencies = (2 * pi / fs) * tone_hz;
 
 % 生成所有信号
 num_signals = size(frequencies, 1); % 信号数量
@@ -12,7 +13,7 @@ for i = 1:num_signals
     signals{i} = sin(frequencies(i, 1) * n) + sin(frequencies(i, 2) * n);
 end
 
-eps = 10; % 设置匹配阈值
+peak_tolerance = 10; % 每个搜索区内与峰值的 FFT 幅值差阈值
 a = cell(num_signals, 3); % 初始化存储数组
 
 % 计算每个信号的傅里叶特征
@@ -22,9 +23,9 @@ for i = 1:num_signals
     
     % 找到主频点
     maxrow = max(y(1:250));
-    row = find(abs(y(1:250) - maxrow) < eps);
+    row = find(abs(y(1:250) - maxrow) < peak_tolerance);
     maxcol = max(y(250:400));
-    col = find(abs(y(250:400) - maxcol) < eps);
+    col = find(abs(y(250:400) - maxcol) < peak_tolerance);
     
     % 存储特征
     a{i, 1} = row;
@@ -46,9 +47,9 @@ for k = 1:num_digits
     
     % 找到主频点
     maxrow = max(y(1:250));
-    row = find(abs(y(1:250) - maxrow) < eps);
+    row = find(abs(y(1:250) - maxrow) < peak_tolerance);
     maxcol = max(y(250:400));
-    col = find(abs(y(250:400) - maxcol) < eps);
+    col = find(abs(y(250:400) - maxcol) < peak_tolerance);
     
     % 比对特征
     for j = 1:num_signals
