@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="实验3.c">
+    <ClCompile Include="实验-Lab-实验4.c">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>

@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.11.35327.3
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "计算机软件基础-实验-3", "计算机软件基础-实验-3.vcxproj", "{F649C9F6-88DC-4F6C-B0A5-58E12737502A}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "计算机软件基础-实验-3", "计算机软件基础-实验-Lab-实验-3.vcxproj", "{F649C9F6-88DC-4F6C-B0A5-58E12737502A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

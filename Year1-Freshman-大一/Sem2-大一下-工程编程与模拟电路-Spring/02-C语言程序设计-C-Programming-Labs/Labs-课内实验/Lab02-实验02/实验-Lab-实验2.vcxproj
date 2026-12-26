@@ -126,9 +126,18 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
+  <PropertyGroup>
+    <LabEntry Condition="'$(LabEntry)'==''">2</LabEntry>
+    <IntDir>$(IntDir)lab$(LabEntry)\</IntDir>
+    <OutDir>$(OutDir)lab$(LabEntry)\</OutDir>
+  </PropertyGroup>
   <ItemGroup>
-    <ClCompile Include="实验2-1.c" />
-    <ClCompile Include="实验2-2.c" />
+    <ClCompile Include="实验-Lab-实验2-1.c">
+      <ExcludedFromBuild Condition="'$(LabEntry)'!='1'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="实验-Lab-实验2-2.c">
+      <ExcludedFromBuild Condition="'$(LabEntry)'!='2'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

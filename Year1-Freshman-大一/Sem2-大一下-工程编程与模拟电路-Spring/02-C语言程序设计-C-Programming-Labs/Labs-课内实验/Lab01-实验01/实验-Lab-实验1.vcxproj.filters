@@ -15,13 +15,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="顺序栈.c">
+    <ClCompile Include="实验-Lab-实验1-1.c">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="链栈.c">
+    <ClCompile Include="实验-Lab-实验1-2.c">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="数值计算方法.c">
+    <ClCompile Include="实验-Lab-实验1-3.c">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>

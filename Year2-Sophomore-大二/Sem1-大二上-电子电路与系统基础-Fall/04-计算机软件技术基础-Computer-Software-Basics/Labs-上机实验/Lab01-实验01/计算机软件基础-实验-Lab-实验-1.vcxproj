@@ -128,8 +128,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="实验-1.c" />
-    <ClCompile Include="实验-2.c" />
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab01-软件基础实验1-Software-Lab01\实验-1.c" />
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab01-软件基础实验1-Software-Lab01\实验-2.c" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

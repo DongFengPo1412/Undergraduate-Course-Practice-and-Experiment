@@ -4,7 +4,13 @@ Course assignments and source examples archived by Chaoran Liu (刘超然). The 
 
 ## Actual source files
 
-Each file can contain its own `main`; inspect and build the selected program separately. This maintenance did not compile or run the historical C examples.
+Use Visual Studio with the v143 C++ tools and Windows SDK. Each C exercise has its own `main`. The Lab01 solution defaults to guessing a number (1-3), and Lab02 defaults to matrix transposition (2-2). To select another exercise, set `LabEntry` to its final digit (1–3 for Lab01, 1–2 for Lab02). Run this example in the Lab01 directory from a Visual Studio Developer Command Prompt.
+
+```bat
+msbuild "实验-Lab-实验1.sln" /p:Configuration=Debug /p:Platform=x64 /p:LabEntry=1
+```
+
+The selected executable goes into `x64/Debug/lab1/` for this example. Labs 03 and 04 each build a single program.
 
 | File | Archive location |
 | --- | --- |
@@ -28,6 +34,4 @@ Each file can contain its own `main`; inspect and build the selected program sep
 
 ## Version and reproduction boundaries
 
-The old README referred to `src/`, `docs/` and a 1000-line `C_Course_Exercises.c`; those paths/file were not located in this archive. The table above lists the tracked source instead. Reports are historical supporting documents, not proof that every reported function exists in a matching standalone program or has been rerun.
-
-Read the selected source for its input format and compiler assumptions. Keep IDE project files when needed; generated Visual Studio caches are not source. No new benchmark, portability or successful-compilation claim is made here.
+The source table points to the individual exercises in this archive. The reports, Visual Studio caches and historical binaries reflect earlier course work. Build the selected source to run the maintained version.

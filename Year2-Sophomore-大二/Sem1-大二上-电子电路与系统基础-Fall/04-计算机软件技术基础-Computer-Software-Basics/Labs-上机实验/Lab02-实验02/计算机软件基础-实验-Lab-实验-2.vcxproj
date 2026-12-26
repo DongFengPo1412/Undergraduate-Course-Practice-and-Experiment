@@ -127,9 +127,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="数值计算方法.c" />
-    <ClCompile Include="实验-1.c" />
-    <ClCompile Include="实验-2.c" />
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab02-软件基础实验2-Software-Lab02\数值计算方法.c" />
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab02-软件基础实验2-Software-Lab02\实验-1.c" />
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab02-软件基础实验2-Software-Lab02\实验-2.c" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,4 +1,4 @@
-	/*สตั้4
+/* Lab 4 */
 #define _CRT_SECURE_NO_WARNINGS
 #include<stdio.h>
 #include <string.h>
@@ -14,12 +14,12 @@ int main()
 	float average = 0;
 	p_stu1 = &stu1;
 	printf("Enter the number:");
-	scanf("%d", &p_stu1->num);
+	if (scanf("%d", &p_stu1->num) != 1) return 1;
 	printf("Enter the name:");
-	scanf("%s", p_stu1->name);
+	if (scanf("%19s", p_stu1->name) != 1) return 1;
 	printf("Enter Math, Chinese, English, Physics, and Chemistry scores:\n");
 	for (int i = 0; i < 5; i++) {
-		scanf("%d", &p_stu1->score[i]);
+		if (scanf("%d", &p_stu1->score[i]) != 1) return 1;
 	}
 	for (int j = 0; j < 5; j++) {
 		average += (float) (p_stu1->score[j])/5;
@@ -30,4 +30,4 @@ int main()
 		p_stu1->score[0], p_stu1->score[1], p_stu1->score[2], p_stu1->score[3], p_stu1->score[4]);
 	printf("The average score is %.2f\n", average);
 	return 0;
-}*/
+}

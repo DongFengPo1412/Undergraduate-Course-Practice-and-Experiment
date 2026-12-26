@@ -1,4 +1,4 @@
-    /*สตั้3
+/* Lab 3 */
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,7 +10,7 @@ int main() {
     char operator;
     double userAnswer, correctAnswer;
     int count = 0;
-    srand(time(0));
+    srand((unsigned int)time(0));
     for (int i = 0; i < MAX; i++) {
         a = rand() % 100 + 1;
         b = rand() % 100 + 1;
@@ -22,7 +22,7 @@ int main() {
         case 3: operator = '/'; break;
         }
         printf("(Left two decimal)Question %d: \n%d %c %d = ", i + 1, a, operator, b);
-        scanf("%lf", &userAnswer);
+        if (scanf("%lf", &userAnswer) != 1) return 1;
         correctAnswer = compute(a, b, op);
         if (userAnswer == correctAnswer) {
             printf("Correct!\n");
@@ -60,4 +60,4 @@ double compute(int a, int b, int op) {
         break;
     }
     return result;
-}*/
+}

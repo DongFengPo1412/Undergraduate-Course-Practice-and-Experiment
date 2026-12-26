@@ -21,6 +21,8 @@ The portfolio features implementations of fundamental **Data Structures** in C (
 └── README.md
 ```
 
+The four solutions in `Labs-上机实验` use the matching C files in `Source-VisualStudio实验工程-VS-Projects` through relative paths. Keep both folders together. With the v143 tools and Windows SDK, Lab01 builds the set operations example, Labs 02 and 03 both build the numerical methods example, and Lab04 builds the linked queue example. Other commented exercises remain available as source references.
+
 ---
 
 ## 1. Data Structures Section (数据结构部分)

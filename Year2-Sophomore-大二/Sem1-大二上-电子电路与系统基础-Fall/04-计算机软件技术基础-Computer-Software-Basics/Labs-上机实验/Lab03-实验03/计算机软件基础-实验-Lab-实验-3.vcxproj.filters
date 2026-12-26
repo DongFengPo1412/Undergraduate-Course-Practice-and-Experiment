@@ -15,10 +15,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="实验-1.c">
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab03-软件基础实验3-Software-Lab03\顺序栈.c">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="实验-2.c">
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab03-软件基础实验3-Software-Lab03\链栈.c">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Source-VisualStudio实验工程-VS-Projects\Lab03-软件基础实验3-Software-Lab03\数值计算方法.c">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>
