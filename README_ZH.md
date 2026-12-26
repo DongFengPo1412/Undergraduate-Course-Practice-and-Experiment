@@ -55,11 +55,11 @@
 
 ## 使用与维护
 
-先进入具体课程目录，按实际工程文件选择 MATLAB/Simulink、PLECS、Vivado、STM32CubeIDE 或 Python 环境；本库没有统一构建命令。需要数据、外部库或实体设备的实验应单独检查。控制与电机课程页可直接查看原始实验报告，模式识别课程页提供 MATLAB 示例和 LIBSVM 文件链接。
+先进入具体课程目录，按实际工程文件选择 MATLAB/Simulink、PLECS、Vivado、STM32CubeIDE 或 Python 环境；本库没有统一构建命令。需要数据、外部库或实体设备的实验应单独检查。控制与电机课程页可直接查看原始实验报告，模式识别课程页提供 MATLAB 示例和 LIBSVM 文件链接。人脸分类示例使用固定的分层五折划分，每折只用该折的训练样本估计缩放参数。
 
 棋盘格示例先模拟畸变再校正。人脸融合脚本支持指定图片，SOH 预处理从仓内读取电池数据。回归作业的 `train_regressor.py` 在曲线图和 JSON 核对记录中均从 1 开始编号，第 100 个样本对应数组下标 99。`Project1` 的调制分类训练与预测使用同一权重路径并输出 SHA-256。新训练按固定种子 42 划分 80% 训练集和 20% 测试集，保存权重时将样本相对路径写入同目录的 `modulation_split.json`。历史作业副本默认复用这批图片，单独保存和读取自己的权重。
 
-[YOLO 摄像头示例](Year3-Junior-%E5%A4%A7%E4%B8%89/Sem2-%E5%A4%A7%E4%B8%89%E4%B8%8B-%E6%99%BA%E8%83%BD%E6%84%9F%E7%9F%A5%E4%B8%8E%E6%B5%8B%E6%8E%A7%E7%B3%BB%E7%BB%9F-Spring/01-%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89-Computer-Vision/Source-%E8%A7%86%E8%A7%89%E7%AE%97%E6%B3%95%E6%BA%90%E7%A0%81/yolo_detection_project/README.md)包含 OpenCV 和 Tkinter 两个入口及离线测试。界面只保存当前相机会话和已加载模型的截图。切换成功后，旧模型迟到的结果和异常会被丢弃。界面显示采集处理帧率和完整 `predict` 调用耗时。缺少数据集配置时，训练脚本只生成模板并退出。标注数据与模型权重需另行准备。
+[YOLO 摄像头示例](Year3-Junior-%E5%A4%A7%E4%B8%89/Sem2-%E5%A4%A7%E4%B8%89%E4%B8%8B-%E6%99%BA%E8%83%BD%E6%84%9F%E7%9F%A5%E4%B8%8E%E6%B5%8B%E6%8E%A7%E7%B3%BB%E7%BB%9F-Spring/01-%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89-Computer-Vision/Source-%E8%A7%86%E8%A7%89%E7%AE%97%E6%B3%95%E6%BA%90%E7%A0%81/yolo_detection_project/README.md)包含 OpenCV 和 Tkinter 两个入口及离线测试。每次刷新最多取两帧，只绘制其中最新的有效帧。界面只保存当前相机会话和已加载模型的截图。切换成功后，旧模型迟到的结果和异常会被丢弃。界面显示采集处理帧率和完整 `predict` 调用耗时。缺少数据集配置时，训练脚本只生成模板并退出。标注数据与模型权重需另行准备。
 
 USART1 DMA 回显分离收发缓冲区。接收启动或重挂失败时，主循环每隔 10 ms 检查一次，待 UART 接收端和 DMA 均就绪后按原模式重试。`5DMAreceive-串口DMA接收/Debug` 中的 ELF 和反汇编清单属于旧版。复现上述逻辑时请使用[当前源码](Year2-Sophomore-%E5%A4%A7%E4%BA%8C/Sem2-%E5%A4%A7%E4%BA%8C%E4%B8%8B-%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%A1%AC%E4%BB%B6-Spring/02-%E5%BE%AE%E6%9C%BA%E4%B8%8E%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F-Micro-Embedded-Systems/5DMAreceive-%E4%B8%B2%E5%8F%A3DMA%E6%8E%A5%E6%94%B6/Core/Src/main.c)和配套 STM32 HAL 工程。计算机视觉示例采用预设镜头参数与 OpenCV 全景拼接，按有效像素外接矩形裁边。
 

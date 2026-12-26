@@ -412,47 +412,50 @@ class YOLODetectionApp:
     def update_gui_loop(self):
         self._handle_events()
         self.confidence = self.conf_var.get()
-        try:
-            # 非阻塞式读取队列
-            while True:
-                data = self.frame_queue.get_nowait()
-                if not self.is_running or data["session"] != self.camera_session or data["model"] is not self.current_model:
-                    continue
-                # 渲染图像
-                frame = data["frame"]
-                h, w, _ = frame.shape
+        # 每次只取一批，避免渲染期间生产者持续补帧占用 Tk 事件循环。
+        data = None
+        for _ in range(self.frame_queue.maxsize):
+            try:
+                candidate = self.frame_queue.get_nowait()
+            except queue.Empty:
+                break
+            if (self.is_running and candidate["session"] == self.camera_session
+                    and candidate["model"] is self.current_model):
+                data = candidate
 
-                # 适应 Canvas 大小进行等比例缩放
-                scale_w = self.canvas_width / w
-                scale_h = self.canvas_height / h
-                scale = min(scale_w, scale_h)
+        if data is not None:
+            # 渲染图像
+            frame = data["frame"]
+            h, w, _ = frame.shape
 
-                new_w = int(w * scale)
-                new_h = int(h * scale)
+            # 适应 Canvas 大小进行等比例缩放
+            scale_w = self.canvas_width / w
+            scale_h = self.canvas_height / h
+            scale = min(scale_w, scale_h)
 
-                if new_w > 0 and new_h > 0:
-                    pil_img = PIL.Image.fromarray(frame).resize((new_w, new_h), PIL.Image.Resampling.LANCZOS)
-                    img_tk = PIL.ImageTk.PhotoImage(image=pil_img)
+            new_w = int(w * scale)
+            new_h = int(h * scale)
 
-                    # 绘制到 Canvas 中心
-                    self.canvas.delete("all")
-                    dx = (self.canvas_width - new_w) // 2
-                    dy = (self.canvas_height - new_h) // 2
-                    self.canvas.create_image(dx, dy, anchor=tk.NW, image=img_tk)
-                    self.canvas.image = img_tk  # 保持引用防止被GC回收
+            if new_w > 0 and new_h > 0:
+                pil_img = PIL.Image.fromarray(frame).resize((new_w, new_h), PIL.Image.Resampling.LANCZOS)
+                img_tk = PIL.ImageTk.PhotoImage(image=pil_img)
 
-                # 更新 FPS 和 延时
-                self.lbl_fps.config(text=f"采集处理帧率: {data['fps']:.1f} FPS")
-                self.lbl_latency.config(text=f"预测调用耗时: {data['latency']:.0f} ms")
+                # 绘制到 Canvas 中心
+                self.canvas.delete("all")
+                dx = (self.canvas_width - new_w) // 2
+                dy = (self.canvas_height - new_h) // 2
+                self.canvas.create_image(dx, dy, anchor=tk.NW, image=img_tk)
+                self.canvas.image = img_tk  # 保持引用防止被GC回收
 
-                # 更新统计列表
-                self.list_objects.delete(0, tk.END)
-                counts = Counter(data["objects"])
-                for item, count in counts.items():
-                    self.list_objects.insert(tk.END, f" {item}: {count}")
+            # 更新 FPS 和 延时
+            self.lbl_fps.config(text=f"采集处理帧率: {data['fps']:.1f} FPS")
+            self.lbl_latency.config(text=f"预测调用耗时: {data['latency']:.0f} ms")
 
-        except queue.Empty:
-            pass
+            # 更新统计列表
+            self.list_objects.delete(0, tk.END)
+            counts = Counter(data["objects"])
+            for item, count in counts.items():
+                self.list_objects.insert(tk.END, f" {item}: {count}")
 
         # 每隔 15 毫秒轮询一次 (大约对应 60FPS)
         self.window.after(15, self.update_gui_loop)

@@ -18,24 +18,29 @@ fprintf('训练集大小: %d x %d\n', size(train_data,1), size(train_data,2));
 fprintf('测试集大小: %d x %d\n', size(test_data,1), size(test_data,2));
 fprintf('正样本(人脸): %d, 负样本(非人脸): %d\n', sum(train_label==1), sum(train_label==-1));
 
-%% 3. 数据预处理：缩放到 [-1, 1]
-% SVM 对量纲敏感，必须进行 Scaling 以避免数值较大的特征主导模型
-x_min = min(train_data, [], 1); 
-x_max = max(train_data, [], 1); 
-x_range = x_max - x_min; 
+%% 3. 固定分层五折，所有参数组合使用相同的验证样本
+fold_count = 5;
+fold_id = zeros(size(train_label));
+stream = RandStream('mt19937ar', 'Seed', 42);
+for label = unique(train_label)'
+    idx = find(train_label == label);
+    idx = idx(randperm(stream, numel(idx)));
+    fold_id(idx) = mod(0:numel(idx)-1, fold_count) + 1;
+end
 
-% 防止除以 0（针对全黑或全白像素点）
-x_range(x_range == 0) = 1; 
-
-% 对训练集和测试集应用相同的缩放系数
-train_scaled = 2 * (train_data - x_min) ./ x_range - 1; 
-test_scaled = 2 * (test_data - x_min) ./ x_range - 1; 
+% 每折只从训练部分估计极值。验证值允许超出 [-1, 1]。
+for k = 1:fold_count
+    valid = fold_id == k;
+    [folds(k).x, folds(k).x_valid] = scale_features(train_data(~valid,:), train_data(valid,:));
+    folds(k).y = train_label(~valid);
+    folds(k).y_valid = train_label(valid);
+end
 
 %% 4. 参数选择：网格搜索 (Grid Search) 与交叉验证
 % 遵循 SVMguide.pdf 建议的指数增长序列进行参数寻优[cite: 2]
 % C = 2^-5, 2^-3, ..., 2^15
 % gamma = 2^-15, 2^-13, ..., 2^3
-best_acc = 0; 
+best_acc = -Inf;
 best_c = 1; 
 best_g = 1; 
 log2c_list = -5:2:15; 
@@ -46,10 +51,15 @@ for log2c = log2c_list
     for log2g = log2g_list
         c = 2^log2c; 
         g = 2^log2g; 
-        % -s 0: C-SVC; -t 2: RBF核; -v 5: 5折交叉验证; -q: 静默模式
-        cmd = sprintf('-s 0 -t 2 -c %f -g %f -v 5 -q', c, g); 
-        cv_acc = svmtrain(train_label, train_scaled, cmd); 
-        
+        cmd = sprintf('-s 0 -t 2 -c %.17g -g %.17g -q', c, g);
+        correct = 0;
+        for k = 1:fold_count
+            fold_model = svmtrain(folds(k).y, folds(k).x, cmd);
+            prediction = svmpredict(folds(k).y_valid, folds(k).x_valid, fold_model, '-q');
+            correct = correct + nnz(prediction == folds(k).y_valid);
+        end
+        cv_acc = 100 * correct / numel(train_label);
+
         if cv_acc > best_acc
             best_acc = cv_acc; 
             best_c = c; 
@@ -61,7 +71,8 @@ fprintf('\n最优参数结果: C = %f, gamma = %f, CV 准确率 = %.2f%%\n', bes
 
 %% 5. 训练最终模型并进行预测
 % 使用寻优得到的最佳参数在全体训练集上进行训练[cite: 2]
-final_cmd = sprintf('-s 0 -t 2 -c %f -g %f -q', best_c, best_g); 
+[train_scaled, test_scaled] = scale_features(train_data, test_data);
+final_cmd = sprintf('-s 0 -t 2 -c %.17g -g %.17g -q', best_c, best_g);
 model = svmtrain(train_label, train_scaled, final_cmd); 
 
 % 对测试集进行预测
@@ -81,3 +92,11 @@ end
 fclose(fid); 
 
 fprintf('结果文件已成功保存为: %s\n', result_file);
+
+function [scaled_fit, scaled_other] = scale_features(fit_data, other_data)
+    low = min(fit_data, [], 1);
+    span = max(fit_data, [], 1) - low;
+    span(span == 0) = 1;
+    scaled_fit = 2 * (fit_data - low) ./ span - 1;
+    scaled_other = 2 * (other_data - low) ./ span - 1;
+end

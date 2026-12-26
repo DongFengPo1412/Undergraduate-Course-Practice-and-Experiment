@@ -85,7 +85,7 @@ The classifier predicts a face or non-face label for each supplied image patch u
 
 #### 2. Face Classification & Feature Scaling
 The file `SVM_Face_Classification.m` trains a classifier on high-dimensional gray pixel vectors (size $N \times 361$).
-*   **Feature Scaling** — Each feature uses the training minimum and maximum. A zero range is replaced with 1. The same transform applies to test data without clipping.
+*   **Feature Scaling** — Five stratified folds are fixed across the grid. Each fold uses feature minima and maxima from its training subset to scale both subsets. The final model uses the full training set to fit the transform. A zero range is replaced with 1. The same transform applies to test data without clipping.
 *   **Results**: The resulting model classifies target face matrices, writing image IDs and predicted labels to `task3_result.txt`; that file is not an accuracy report.
 
 ## Running the SVM examples

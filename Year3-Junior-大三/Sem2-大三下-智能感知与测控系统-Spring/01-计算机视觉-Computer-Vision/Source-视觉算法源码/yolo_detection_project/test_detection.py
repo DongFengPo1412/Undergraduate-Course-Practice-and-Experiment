@@ -43,6 +43,30 @@ class DetectionTests(unittest.TestCase):
                      "lbl_latency", "set_status", "draw_placeholder", "model_name_var"):
             setattr(app, name, MagicMock())
 
+    def test_refresh_renders_only_latest_valid_frame_and_yields_to_tk(self):
+        app = self.app
+        app.window, app.conf_var = MagicMock(), MagicMock()
+        app.canvas_width = app.canvas_height = 0
+        frame = MagicMock()
+        frame.shape = (10, 10, 3)
+        data = dict(frame=frame, session=1, model=app.current_model, latency=10, objects=[])
+        for fps in (1, 2):
+            app.frame_queue.put_nowait(dict(data, fps=fps))
+
+        def refill(**kwargs):
+            if app.lbl_fps.config.call_count < 4:
+                app.frame_queue.put_nowait(dict(data, fps=3))
+
+        app.lbl_fps.config.side_effect = refill
+        app.update_gui_loop()
+        app.lbl_fps.config.assert_called_once_with(text="采集处理帧率: 2.0 FPS")
+        app.window.after.assert_called_once_with(15, app.update_gui_loop)
+        self.assertEqual(app.frame_queue.qsize(), 1)
+        app.lbl_fps.config.side_effect = None
+        app.frame_queue.put_nowait(dict(data, fps=4, model=MagicMock()))
+        app.update_gui_loop()
+        app.lbl_fps.config.assert_called_with(text="采集处理帧率: 3.0 FPS")
+
     def test_late_load_cannot_replace_selection_or_error(self):
         app = self.app
         pending = []
