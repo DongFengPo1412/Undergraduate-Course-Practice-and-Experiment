@@ -1,4 +1,6 @@
+import hashlib
 import os
+import tempfile
 from pathlib import Path
 import openpyxl
 import numpy as np
@@ -32,51 +34,55 @@ def load_battery_data(file_path):
         y.append(vals[soh_idx])
         
     wb.close()
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+    features = np.asarray(X, dtype=np.float32)
+    targets = np.asarray(y, dtype=np.float32)
+    if not X or not np.isfinite(features).all() or not np.isfinite(targets).all():
+        raise ValueError(f"No usable data or non-finite samples in {file_path}")
+    return features, targets
+
+
+TRAIN_FILES = ("CS2_33.xlsx", "CS2_34.xlsx", "CS2_35.xlsx", "CS2_36.xlsx",
+               "CS2_37.xlsx", "CS2_38.xlsx", "CX2_34.xlsx")
+TEST_FILE = "CX2_36.xlsx"
+DATA_DIR = (Path(__file__).resolve().parents[2]
+            / "Project2-电池SOH健康度回归-Battery-SOH-Regression" / "src" / "CLACEdata")
+
+
+def source_hashes():
+    # Order identifies the training batteries and the held-out battery.
+    return [hashlib.sha256((DATA_DIR / name).read_bytes()).hexdigest()
+            for name in (*TRAIN_FILES, TEST_FILE)]
+
+
+def load_prepared_data(path):
+    with np.load(path, allow_pickle=False) as data:
+        if "source_sha256" not in data or data["source_sha256"].tolist() != source_hashes():
+            raise ValueError("Missing or stale data sources. Run preprocess_data.py again.")
+        return tuple(data[key] for key in ("X_train", "y_train", "X_test", "y_test"))
+
 
 def main():
-    data_dir = (Path(__file__).resolve().parents[2]
-                / "Project2-电池SOH健康度回归-Battery-SOH-Regression" / "src" / "CLACEdata")
-    scratch_dir = os.path.dirname(os.path.abspath(__file__))
-    
-    train_files = [
-        "CS2_33.xlsx", "CS2_34.xlsx", "CS2_35.xlsx", 
-        "CS2_36.xlsx", "CS2_37.xlsx", "CS2_38.xlsx",
-        "CX2_34.xlsx"
-    ]
-    test_file = "CX2_36.xlsx"
-    
-    # 1. Load Train Data
-    X_train_list = []
-    y_train_list = []
-    
-    for f in train_files:
-        fp = os.path.join(data_dir, f)
-        if os.path.exists(fp):
-            X_f, y_f = load_battery_data(fp)
-            X_train_list.append(X_f)
-            y_train_list.append(y_f)
-        else:
-            raise FileNotFoundError(fp)
-            
-    X_train = np.vstack(X_train_list)
-    y_train = np.concatenate(y_train_list)
-    
-    # 2. Load Test Data
-    test_fp = os.path.join(data_dir, test_file)
-    if os.path.exists(test_fp):
-        X_test, y_test = load_battery_data(test_fp)
-    else:
-        print(f"Error: Test file not found: {test_fp}")
-        return
-        
+    hashes = source_hashes()
+    training = [load_battery_data(DATA_DIR / name) for name in TRAIN_FILES]
+    X_train = np.vstack([x for x, _ in training])
+    y_train = np.concatenate([y for _, y in training])
+    X_test, y_test = load_battery_data(DATA_DIR / TEST_FILE)
     print(f"Loaded Train set size: {X_train.shape[0]} samples")
     print(f"Loaded Test set size: {X_test.shape[0]} samples")
-    
-    # 3. Export to NPZ file
-    npz_path = os.path.join(scratch_dir, "battery_data.npz")
-    np.savez(npz_path, X_train=X_train, y_train=y_train, X_test=X_test, y_test=y_test)
+
+    npz_path = Path(__file__).resolve().with_name("battery_data.npz")
+    fd, name = tempfile.mkstemp(dir=npz_path.parent, suffix=".npz")
+    try:
+        with os.fdopen(fd, "wb") as staged:
+            np.savez(staged, X_train=X_train, y_train=y_train, X_test=X_test, y_test=y_test,
+                     source_sha256=hashes)
+        if source_hashes() != hashes:
+            raise RuntimeError("Workbooks changed during preprocessing")
+        os.replace(name, npz_path)
+    finally:
+        Path(name).unlink(missing_ok=True)
     print(f"Data successfully saved to {npz_path}")
+
 
 if __name__ == "__main__":
     main()

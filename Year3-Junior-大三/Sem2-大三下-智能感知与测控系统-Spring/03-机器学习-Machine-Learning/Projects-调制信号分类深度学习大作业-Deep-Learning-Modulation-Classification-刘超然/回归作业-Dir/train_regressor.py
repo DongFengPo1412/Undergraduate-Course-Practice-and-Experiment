@@ -51,15 +51,11 @@ def main():
     current_dir = os.path.dirname(os.path.abspath(__file__))
     npz_path = os.path.join(current_dir, "battery_data.npz")
     
-    if not os.path.exists(npz_path):
-        print(f"NPZ data file not found: {npz_path}")
-        return
-        
-    data = np.load(npz_path)
-    X_train = data['X_train']
-    y_train = data['y_train']
-    X_test = data['X_test']
-    y_test = data['y_test']
+    if not os.path.isfile(npz_path):
+        raise FileNotFoundError(f"Run preprocess_data.py first. Missing file: {npz_path}")
+
+    from preprocess_data import load_prepared_data
+    X_train, y_train, X_test, y_test = load_prepared_data(npz_path)
     
     print(f"Train set size: {X_train.shape[0]} samples")
     print(f"Test set size: {X_test.shape[0]} samples")

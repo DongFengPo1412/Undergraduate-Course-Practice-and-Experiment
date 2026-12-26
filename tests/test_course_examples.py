@@ -2,6 +2,7 @@
 import ast
 import json
 import runpy
+import shutil
 import sys
 import tempfile
 from unittest.mock import MagicMock, patch
@@ -46,7 +47,6 @@ class CourseExamples(unittest.TestCase):
             self.assertIn(expected, calls)
 
     def test_archived_assignment_uses_shared_images_and_separate_checkpoint(self):
-        import shutil
         old = next(CLASSIFIER.parents[1].glob("Projects-*/分类作业-Dir"))
         for name in ("train_classifier.py", "predict_classifier.py"):
             module = runpy.run_path(str(old / name))
@@ -118,12 +118,85 @@ class CourseExamples(unittest.TestCase):
                 self.assertEqual(rows(actual, predicted), expected)
 
     def test_archived_battery_input(self):
+        # All writes, including failed preprocessing, stay inside the fixture.
         script = next(CLASSIFIER.parents[1].glob("Projects-*/回归作业-Dir/preprocess_data.py"))
-        demo = runpy.run_path(str(script))
-        with patch.object(np, "savez") as save:
+        data = next(CLASSIFIER.parents[1].glob("Project2-*/src/CLACEdata"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy = root / "archive" / "regression"
+            copy.mkdir(parents=True)
+            shutil.copyfile(script, copy / script.name)
+            inputs = root / data.parents[1].name / "src" / "CLACEdata"
+            shutil.copytree(data, inputs)
+            demo = runpy.run_path(str(copy / script.name))
             demo["main"]()
-        save.assert_called_once()
-        for key in ("train", "test"):
-            x, y = (save.call_args.kwargs[k + "_" + key] for k in ("X", "y"))
-            self.assertGreater(len(y), 0)
-            self.assertEqual(x.shape, (len(y), 4))
+            cache = copy / "battery_data.npz"
+            X, y, X_test, y_test = demo["load_prepared_data"](cache)
+            self.assertEqual((X.shape, y.shape), ((7117, 4), (7117,)))
+            self.assertEqual((X_test.shape, y_test.shape), ((1913, 4), (1913,)))
+            before = cache.read_bytes()
+            with patch.object(np, "savez", side_effect=OSError), self.assertRaises(OSError):
+                demo["main"]()
+            self.assertEqual(cache.read_bytes(), before)
+            book = inputs / "CX2_36.xlsx"
+            book.rename(book.with_suffix(".saved"))
+            with self.assertRaises(FileNotFoundError):
+                demo["main"]()
+            self.assertEqual(cache.read_bytes(), before)
+            with self.assertRaises(FileNotFoundError):
+                demo["load_prepared_data"](cache)
+            book.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "stale"):
+                demo["load_prepared_data"](cache)
+            np.savez(cache, X_train=X, y_train=y, X_test=X_test, y_test=y_test)
+            with self.assertRaisesRegex(ValueError, "preprocess"):
+                demo["load_prepared_data"](cache)
+
+    def test_missing_soh_training_input_or_cache_fails(self):
+        script = next(CLASSIFIER.parents[1].glob("Project2-*/src/battery_soh_regressor.py"))
+        train = next(CLASSIFIER.parents[1].glob("Projects-*/回归作业-Dir/train_regressor.py"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs = root / "CLACEdata"
+            inputs.mkdir()
+            for name in ("CS2_33.xlsx", "CX2_36.xlsx"):
+                (inputs / name).touch()
+            for source, missing in ((script, "CS2_34.xlsx"), (train, "battery_data.npz")):
+                copy = root / source.name
+                shutil.copyfile(source, copy)
+                with self.assertRaisesRegex(FileNotFoundError, missing):
+                    runpy.run_path(str(copy))["main"]()
+
+    def test_classifier_requires_the_prediction_class_mapping(self):
+        expected = ("8PSK", "BPSK", "PAM4", "QAM16", "QAM64", "QPSK")
+        self.assertEqual(runpy.run_path(str(CLASSIFIER / "predict_classifier.py"))["CLASSES"], expected)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            train = root / "train_classifier.py"
+            shutil.copyfile(CLASSIFIER / train.name, train)
+            checkpoint = root / "modulation_model.pth"
+            checkpoint.write_bytes(b"keep")
+            demo = runpy.run_path(str(train))
+            self.assertEqual(demo["CLASSES"], expected)
+            with self.assertRaises(FileNotFoundError):
+                demo["main"]()
+            for name in (*expected[:-1], "other", "QPSK"):
+                folder = root / "dataset" / name
+                folder.mkdir(parents=True)
+                (folder / "sample.png").touch()
+                if name in ("QAM64", "other", "QPSK"):
+                    with self.subTest(name=name), self.assertRaisesRegex(ValueError, "class folders"):
+                        demo["main"]()
+                    self.assertEqual(checkpoint.read_bytes(), b"keep")
+                    self.assertFalse((root / "modulation_split.json").exists())
+
+    def test_predict_requires_model_and_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "predict_classifier.py"
+            shutil.copyfile(CLASSIFIER / path.name, path)
+            predict = runpy.run_path(str(path))["predict"]
+            with self.assertRaisesRegex(FileNotFoundError, "Model"):
+                predict("missing.png")
+            (path.parent / "modulation_model.pth").touch()
+            with self.assertRaisesRegex(FileNotFoundError, "Image"):
+                predict("missing.png")

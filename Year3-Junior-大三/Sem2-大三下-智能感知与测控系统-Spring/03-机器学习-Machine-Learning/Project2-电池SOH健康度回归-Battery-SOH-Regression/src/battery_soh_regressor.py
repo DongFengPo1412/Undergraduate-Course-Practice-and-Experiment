@@ -59,19 +59,20 @@ def main():
     ]
     test_file = "CX2_36.xlsx"
     
+    missing = [name for name in train_files + [test_file]
+               if not os.path.isfile(os.path.join(data_dir, name))]
+    if missing:
+        raise FileNotFoundError(f"Missing SOH workbooks in {data_dir}: {', '.join(missing)}")
+
     # 1. Load data
     X_train_list = []
     y_train_list = []
     
     for f in train_files:
         fp = os.path.join(data_dir, f)
-        if os.path.exists(fp):
-            X_f, y_f = load_battery_data(fp)
-            X_train_list.append(X_f)
-            y_train_list.append(y_f)
-            
-    if not X_train_list:
-        raise FileNotFoundError(f'No training workbooks found in {data_dir}')
+        X_f, y_f = load_battery_data(fp)
+        X_train_list.append(X_f)
+        y_train_list.append(y_f)
     X_train = np.vstack(X_train_list)
     y_train = np.concatenate(y_train_list)
     

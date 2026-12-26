@@ -6,7 +6,7 @@ This repository contains the academic portfolio for the **Machine Learning (机�
 
 ## Portfolio Navigation
 
-Use Project 1 for the reproducible split and checkpoint digest. The older classification assignment uses its own model. Its two scripts look for a local `dataset` directory first and otherwise read the six image folders from Project 1. Run training on a working copy to preserve the archived weights and plots. Missing inputs stop the scripts before they report success.
+Use Project 1 for the reproducible split and checkpoint digest. The older classification assignment uses its own model. Its two scripts look for a local `dataset` directory first and otherwise read the six image folders from Project 1. Run training on a working copy to preserve the archived weights and plots. Project 1 checks the six label folders before training. Both SOH workflows require seven training workbooks and one test workbook. In the older regression assignment, run `python preprocess_data.py` before `python train_regressor.py`. Regenerate `battery_data.npz` when the input hashes change or are missing.
 
 - 📁 **[Project 1: Constellation Classification for Modulation Recognition](Project1-%E8%B0%83%E5%88%B6%E4%BF%A1%E5%8F%B7%E5%88%86%E7%B1%BB-Modulation-Classification)**
   - 📄 [CNN Model Training Script](Project1-%E8%B0%83%E5%88%B6%E4%BF%A1%E5%8F%B7%E5%88%86%E7%B1%BB-Modulation-Classification/src/train_classifier.py)

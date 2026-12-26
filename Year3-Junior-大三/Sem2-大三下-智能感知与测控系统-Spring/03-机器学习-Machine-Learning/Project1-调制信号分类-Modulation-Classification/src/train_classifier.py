@@ -16,6 +16,7 @@ import matplotlib
 matplotlib.use('Agg')
 
 SPLIT_SEED = 42
+CLASSES = ("8PSK", "BPSK", "PAM4", "QAM16", "QAM64", "QPSK")
 
 
 def split_dataset(dataset):
@@ -52,12 +53,13 @@ def main():
         transforms.Normalize((0.5,), (0.5,))
     ])
     
-    if not os.path.exists(dataset_dir):
-        print(f"Dataset directory not found: {dataset_dir}")
-        return
+    if not os.path.isdir(dataset_dir):
+        raise FileNotFoundError(f"Dataset directory not found: {dataset_dir}")
         
     dataset = datasets.ImageFolder(root=dataset_dir, transform=transform)
     classes = dataset.classes
+    if tuple(classes) != CLASSES or dataset.class_to_idx != dict(zip(CLASSES, range(len(CLASSES)))):
+        raise ValueError(f"Expected class folders {CLASSES}, found {classes}")
     print(f"Found classes: {classes}")
     print(f"Total dataset size: {len(dataset)}")
     
