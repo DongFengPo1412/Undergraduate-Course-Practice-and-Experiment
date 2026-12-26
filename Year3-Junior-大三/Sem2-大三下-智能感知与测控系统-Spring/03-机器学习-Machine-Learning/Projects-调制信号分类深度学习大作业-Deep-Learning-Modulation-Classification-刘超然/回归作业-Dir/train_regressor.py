@@ -4,6 +4,8 @@ import torch.optim as optim
 import numpy as np
 import os
 import tempfile
+import shutil
+from pathlib import Path
 import matplotlib.pyplot as plt
 import json
 
@@ -66,7 +68,7 @@ def regression_metrics(actual, predicted):
     return mse, mae, r2, None
 
 
-def save_checked_model(path, model, x_min, x_max, sample):
+def save_checked_model(path, model, x_min, x_max, sample, *, staged_report=None):
     if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
         raise ValueError("Non-finite model parameters")
     payload = {"model_state_dict": model.state_dict(),
@@ -87,7 +89,24 @@ def save_checked_model(path, model, x_min, x_max, sample):
         with torch.no_grad():
             if not torch.isfinite(model(probe)).all():
                 raise ValueError("Non-finite checkpoint prediction")
-        os.replace(staged, path)
+        if staged_report is None:
+            os.replace(staged, path)
+            return
+
+        # Both files are ready. Roll back the small JSON if the model cannot be installed.
+        report = Path(path).with_name(Path(staged_report).name)
+        previous = Path(tmp) / "previous.json"
+        if report.exists():
+            shutil.copyfile(report, previous)
+        os.replace(staged_report, report)
+        try:
+            os.replace(staged, path)
+        except BaseException:
+            if previous.exists():
+                os.replace(previous, report)
+            else:
+                os.replace(report, staged_report)
+            raise
 
 
 def main():
@@ -183,8 +202,7 @@ def main():
         staged = os.path.join(tmp, "regression_metrics.json")
         with open(staged, "w", encoding="utf-8") as f:
             json.dump(metrics, f, indent=4, ensure_ascii=False, allow_nan=False)
-        save_checked_model(model_path, model, X_min, X_max, X_test[:1])
-        os.replace(staged, metrics_path)
+        save_checked_model(model_path, model, X_min, X_max, X_test[:1], staged_report=staged)
     print(f"Model saved to {model_path}")
     print(f"Metrics saved to {metrics_path}")
     

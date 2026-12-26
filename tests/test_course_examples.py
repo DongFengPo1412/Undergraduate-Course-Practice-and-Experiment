@@ -42,7 +42,7 @@ class CourseExamples(unittest.TestCase):
             self.assertEqual(assignments["current_dir"], "os.path.dirname(os.path.abspath(__file__))")
             self.assertEqual(assignments["model_path"], "os.path.join(current_dir, 'modulation_model.pth')")
             calls = [ast.unparse(n) for n in ast.walk(tree) if isinstance(n, ast.Call)]
-            expected = ("save_checked_model(model, model_path)" if name.startswith("train")
+            expected = ("save_checked_model(model, model_path, staged_report=staged)" if name.startswith("train")
                         else "open(model_path, 'rb')")
             self.assertIn(expected, calls)
 
@@ -269,3 +269,54 @@ class CourseExamples(unittest.TestCase):
                 torch.save(model.state_dict(), checkpoint)
                 with self.assertRaisesRegex(ValueError, "weights"):
                     demo["predict"](sample)
+
+    def test_checkpoint_and_report_replacement(self):
+        import os
+        import torch
+
+        archived = next(CLASSIFIER.parents[1].glob("Projects-*/分类作业-Dir")).parent
+        scripts = ((CLASSIFIER / "train_classifier.py", "modulation_split.json"),
+                   (archived / "分类作业-Dir/train_classifier.py", "metrics.json"),
+                   (archived / "回归作业-Dir/train_regressor.py", "regression_metrics.json"))
+        replace = os.replace
+        for script, name in scripts:
+            save = runpy.run_path(str(script))["save_checked_model"]
+            model = torch.nn.Linear(4, 1)
+            lo = np.zeros(4, dtype=np.float32)
+            hi = np.ones(4, dtype=np.float32)
+            for existing in (False, True):
+                with self.subTest(name=name, existing=existing), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    checkpoint, report = root / "weights.pth", root / name
+                    staged = root / "stage" / name
+                    staged.parent.mkdir()
+                    if existing:
+                        checkpoint.write_bytes(b"old weights")
+                        report.write_bytes(b"{}")
+
+                    def publish():
+                        staged.write_bytes(b'{"new": true}')
+                        if script.name == "train_regressor.py":
+                            save(checkpoint, model, lo, hi, lo[None, :], staged_report=staged)
+                        else:
+                            save(model, checkpoint, staged_report=staged)
+
+                    for blocked in (report, checkpoint):
+                        def fail_target(src, dst):
+                            if Path(dst) == blocked:
+                                raise PermissionError("injected write failure")
+                            return replace(src, dst)
+
+                        with patch.object(os, "replace", side_effect=fail_target):
+                            with self.assertRaises(PermissionError):
+                                publish()
+                        self.assertEqual((checkpoint.exists(), report.exists()), (existing, existing))
+                        if existing:
+                            self.assertEqual(checkpoint.read_bytes(), b"old weights")
+                            self.assertEqual(report.read_bytes(), b"{}")
+
+                    publish()
+                    self.assertEqual(json.loads(report.read_bytes()), {"new": True})
+                    state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+                    saved = state.get("model_state_dict", state)
+                    self.assertTrue(torch.equal(model.weight, saved["weight"]))

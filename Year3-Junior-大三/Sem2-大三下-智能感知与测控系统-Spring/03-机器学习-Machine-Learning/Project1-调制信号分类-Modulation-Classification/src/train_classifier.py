@@ -6,6 +6,7 @@ from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
 import os
 import tempfile
+import shutil
 import hashlib
 import json
 from pathlib import Path
@@ -39,7 +40,7 @@ def save_split(path, train_set, test_set):
                           encoding="utf-8")
 
 
-def save_checked_model(model, path):
+def save_checked_model(model, path, *, staged_report=None):
     if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
         raise ValueError("Non-finite classifier weights")
     with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as tmp:
@@ -49,7 +50,24 @@ def save_checked_model(model, path):
         model.load_state_dict(restored, strict=True)
         if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
             raise ValueError("Non-finite checkpoint")
-        os.replace(staged, path)
+        if staged_report is None:
+            os.replace(staged, path)
+            return
+
+        # Both files are ready. Roll back the small JSON if the model cannot be installed.
+        report = Path(path).with_name(Path(staged_report).name)
+        previous = Path(tmp) / "previous.json"
+        if report.exists():
+            shutil.copyfile(report, previous)
+        os.replace(staged_report, report)
+        try:
+            os.replace(staged, path)
+        except BaseException:
+            if previous.exists():
+                os.replace(previous, report)
+            else:
+                os.replace(report, staged_report)
+            raise
 
 
 def main():
@@ -164,8 +182,10 @@ def main():
     
     # Save model weights
     model_path = os.path.join(current_dir, "modulation_model.pth")
-    save_checked_model(model, model_path)
-    save_split(Path(current_dir) / "modulation_split.json", train_dataset, test_dataset)
+    with tempfile.TemporaryDirectory(dir=current_dir) as tmp:
+        staged = Path(tmp) / "modulation_split.json"
+        save_split(staged, train_dataset, test_dataset)
+        save_checked_model(model, model_path, staged_report=staged)
     with open(model_path, "rb") as checkpoint:
         print(f"Saved {model_path}  SHA-256 {hashlib.sha256(checkpoint.read()).hexdigest()}")
     

@@ -5,6 +5,7 @@ from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
 import os
 import tempfile
+import shutil
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
@@ -163,7 +164,7 @@ def dataset_path():
     return here.parent.parent / "Project1-调制信号分类-Modulation-Classification" / "src" / "dataset"
 
 
-def save_checked_model(model, path):
+def save_checked_model(model, path, *, staged_report=None):
     if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
         raise ValueError("Non-finite classifier weights")
     with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as tmp:
@@ -173,7 +174,24 @@ def save_checked_model(model, path):
         model.load_state_dict(restored, strict=True)
         if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
             raise ValueError("Non-finite checkpoint")
-        os.replace(staged, path)
+        if staged_report is None:
+            os.replace(staged, path)
+            return
+
+        # Both files are ready. Roll back the small JSON if the model cannot be installed.
+        report = Path(path).with_name(Path(staged_report).name)
+        previous = Path(tmp) / "previous.json"
+        if report.exists():
+            shutil.copyfile(report, previous)
+        os.replace(staged_report, report)
+        try:
+            os.replace(staged, path)
+        except BaseException:
+            if previous.exists():
+                os.replace(previous, report)
+            else:
+                os.replace(report, staged_report)
+            raise
 
 
 def main():
@@ -280,8 +298,7 @@ def main():
         staged = Path(tmp) / metrics_path.name
         staged.write_text(json.dumps(metrics, indent=4, ensure_ascii=False, allow_nan=False),
                           encoding="utf-8")
-        save_checked_model(model, model_weights_path)
-        os.replace(staged, metrics_path)
+        save_checked_model(model, model_weights_path, staged_report=staged)
     print(f"Model saved to {model_weights_path}")
     print(f"Metrics saved to {metrics_path}")
     
