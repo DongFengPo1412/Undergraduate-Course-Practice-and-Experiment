@@ -43,7 +43,7 @@ The model `ConstellationCNN` is constructed with three feature-extraction conv-p
 
 #### 3. Training and Results
 - **Splits & Parameters**: Randomly partitioned 3000 images into 80% train (2400) and 20% test (600). Trained using Adam optimizer ($lr=0.001$), Cross-Entropy Loss, Batch Size = 64, for 8 epochs.
-- **Historical result**: archived plots/reports are supporting material; no independent accuracy reproduction was run in this maintenance.
+- **Checkpoint checks** — Both predictors validate weights, logits and probabilities. Each training script checks the saved model before replacing its own checkpoint. Archived plots and reports retain their original results.
 
 ---
 
@@ -70,4 +70,4 @@ The regressor `BatteryMLP` consists of an input layer, three hidden layers, and 
 #### 3. Training & Rigorous Evaluation
 - **Cross-Battery Validation**: To evaluate real-world generalization, the model was trained on all cycles from CS2 (33-38) and CX2_34 batteries (7117 samples) and validated on an entirely unseen test battery **CX2_36** (1913 samples) over its entire lifespan.
 - **Hyperparameters**: Trained using Adam ($lr=0.005$) and MSE Loss for 2000 epochs.
-- **Evaluation status**: historical figures are not a fresh measurement. The reorganized loader now rejects incomplete/nonfinite rows and defines its script directory. Two synthetic-input tests pass; no retraining was performed. The original training copy remains separately archived.
+- **Evaluation** — Both scripts check the staged checkpoint with `weights_only=True` and run one prediction using the saved scaling values. New files use lists for these values. The original Project2 model still contains NumPy arrays. For a single test sample or constant targets, MSE and MAE remain available and R² is undefined.

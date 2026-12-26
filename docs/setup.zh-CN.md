@@ -12,6 +12,8 @@
 
 分类训练前核对六类目录。回归作业请在工作副本中依次运行 `python preprocess_data.py` 和 `python train_regressor.py`。预处理成功后才替换 `battery_data.npz`。训练前会重新计算八份工作簿的 SHA-256，旧版缓存应先重新生成。
 
+新训练的 SOH 模型将缩放参数保存为列表。脚本以 `weights_only=True` 回读暂存的权重，并用一条测试样本检查预测。仓内 Project2 历史模型保留原有 NumPy 格式。若 R² 无定义，回归作业在 `regression_metrics.json` 中写入 `r2_score: null` 和 `r2_reason`。
+
 ## 本轮验证
 
-2 项 SOH 加载器测试使用合成 Excel 数据，不训练网络、不加载旧权重。历史模型准确率、FPGA 时序、课程硬件结果和 PLECS 动态性能未重新验证。
+三项 SOH 加载测试使用合成工作簿。另有回归用例检查单样本与恒定目标、模型回读、无效权重和异常分类输出。历史实验指标仍按原报告保留。

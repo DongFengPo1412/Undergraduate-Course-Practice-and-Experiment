@@ -4,6 +4,7 @@ import torch.optim as optim
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
 import os
+import tempfile
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
@@ -162,6 +163,19 @@ def dataset_path():
     return here.parent.parent / "Project1-调制信号分类-Modulation-Classification" / "src" / "dataset"
 
 
+def save_checked_model(model, path):
+    if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
+        raise ValueError("Non-finite classifier weights")
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as tmp:
+        staged = Path(tmp) / "modulation_model.pth"
+        torch.save(model.state_dict(), staged)
+        restored = torch.load(staged, weights_only=True, map_location="cpu")
+        model.load_state_dict(restored, strict=True)
+        if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
+            raise ValueError("Non-finite checkpoint")
+        os.replace(staged, path)
+
+
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -213,6 +227,8 @@ def main():
             optimizer.zero_grad()
             outputs = model(images)
             loss = criterion(outputs, labels)
+            if not torch.isfinite(loss):
+                raise ValueError(f"Non-finite training loss at epoch {epoch + 1}")
             loss.backward()
             optimizer.step()
             
@@ -229,7 +245,9 @@ def main():
             for images, labels in test_loader:
                 images, labels = images.to(device), labels.to(device)
                 outputs = model(images)
-                _, predicted = torch.max(outputs.data, 1)
+                if not torch.isfinite(outputs).all():
+                    raise ValueError("Non-finite evaluation logits")
+                _, predicted = torch.max(outputs, 1)
                 total += labels.size(0)
                 correct += (predicted == labels).sum().item()
                 
@@ -239,11 +257,6 @@ def main():
         
     print("Training completed!")
     
-    # Keep the assignment checkpoint separate from Project1.
-    model_weights_path = os.path.join(current_dir, "modulation_model.pth")
-    torch.save(model.state_dict(), model_weights_path)
-    print(f"Model saved to {model_weights_path}")
-    
     # Final evaluation to compute confusion matrix and detailed metrics
     model.eval()
     all_true = []
@@ -252,16 +265,24 @@ def main():
         for images, labels in test_loader:
             images = images.to(device)
             outputs = model(images)
-            _, predicted = torch.max(outputs.data, 1)
+            if not torch.isfinite(outputs).all():
+                raise ValueError("Non-finite evaluation logits")
+            _, predicted = torch.max(outputs, 1)
             all_true.extend(labels.numpy().tolist())
             all_pred.extend(predicted.cpu().numpy().tolist())
             
     metrics = calculate_metrics(all_true, all_pred, classes)
     
-    # Save metrics to JSON file
-    metrics_path = os.path.join(current_dir, "metrics.json")
-    with open(metrics_path, 'w', encoding='utf-8') as f:
-        json.dump(metrics, f, indent=4, ensure_ascii=False)
+    # Validate metrics before replacing the assignment's own checkpoint.
+    metrics_path = Path(current_dir) / "metrics.json"
+    model_weights_path = Path(current_dir) / "modulation_model.pth"
+    with tempfile.TemporaryDirectory(dir=current_dir) as tmp:
+        staged = Path(tmp) / metrics_path.name
+        staged.write_text(json.dumps(metrics, indent=4, ensure_ascii=False, allow_nan=False),
+                          encoding="utf-8")
+        save_checked_model(model, model_weights_path)
+        os.replace(staged, metrics_path)
+    print(f"Model saved to {model_weights_path}")
     print(f"Metrics saved to {metrics_path}")
     
     # Plot curves

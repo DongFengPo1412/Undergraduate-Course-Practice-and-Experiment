@@ -42,7 +42,7 @@ class CourseExamples(unittest.TestCase):
             self.assertEqual(assignments["current_dir"], "os.path.dirname(os.path.abspath(__file__))")
             self.assertEqual(assignments["model_path"], "os.path.join(current_dir, 'modulation_model.pth')")
             calls = [ast.unparse(n) for n in ast.walk(tree) if isinstance(n, ast.Call)]
-            expected = ("torch.save(model.state_dict(), model_path)" if name.startswith("train")
+            expected = ("save_checked_model(model, model_path)" if name.startswith("train")
                         else "open(model_path, 'rb')")
             self.assertIn(expected, calls)
 
@@ -200,3 +200,72 @@ class CourseExamples(unittest.TestCase):
             (path.parent / "modulation_model.pth").touch()
             with self.assertRaisesRegex(FileNotFoundError, "Image"):
                 predict("missing.png")
+
+    def test_soh_metrics_distinguish_undefined_r2_from_bad_predictions(self):
+        here = CLASSIFIER.parents[1]
+        for path in (next(here.glob("Project2-*/src/battery_soh_regressor.py")),
+                     next(here.glob("Projects-*/回归作业-Dir/train_regressor.py"))):
+            metrics = runpy.run_path(str(path))["regression_metrics"]
+            for values, reason in [([0.5], "fewer"), ([0.5, 0.5], "constant")]:
+                mse, mae, r2, why = metrics(values, [0.] * len(values))
+                self.assertEqual((mse, mae, r2), (0.25, 0.5, None))
+                self.assertIn(reason, why)
+                json.dumps([mse, mae, r2, why], allow_nan=False)
+            self.assertEqual(metrics([0., 1.], [0., 1.]), (0., 0., 1., None))
+            with self.assertRaises(ValueError):
+                metrics([0., 1.], [0., float("nan")])
+
+    def test_soh_checkpoint_round_trip_and_failed_publish(self):
+        import torch
+        here = CLASSIFIER.parents[1]
+        for path in (next(here.glob("Project2-*/src/battery_soh_regressor.py")),
+                     next(here.glob("Projects-*/回归作业-Dir/train_regressor.py"))):
+            save = runpy.run_path(str(path))["save_checked_model"]
+            model = torch.nn.Linear(4, 1)
+            lo = np.zeros(4, dtype=np.float32)
+            hi = np.ones(4, dtype=np.float32)
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "battery_model.pth"
+                save(out, model, lo, hi, lo[None, :])
+                before = out.read_bytes()
+                saved = torch.load(out, map_location="cpu", weights_only=True)
+                self.assertEqual(saved["X_max"], hi.tolist())
+                with torch.no_grad():
+                    model.bias.fill_(float("nan"))
+                with self.assertRaises(ValueError):
+                    save(out, model, lo, hi, lo[None, :])
+                self.assertEqual(out.read_bytes(), before)
+
+    def test_classifier_rejects_invalid_weights_and_outputs(self):
+        import torch
+        from PIL import Image
+        old = next(CLASSIFIER.parents[1].glob("Projects-*/分类作业-Dir"))
+        for folder in (CLASSIFIER, old):
+            with tempfile.TemporaryDirectory() as tmp, patch("torch.cuda.is_available", return_value=False):
+                root = Path(tmp)
+                script = root / "predict_classifier.py"
+                shutil.copyfile(folder / script.name, script)
+                demo = runpy.run_path(str(script))
+                network = demo["ConstellationCNN"]
+                model = network()
+                checkpoint = root / "modulation_model.pth"
+                sample = root / "test.png"
+                Image.new("L", (64, 64)).save(sample)
+                save = runpy.run_path(str(folder / "train_classifier.py"))["save_checked_model"]
+                save(model, checkpoint)
+                before = checkpoint.read_bytes()
+                bad = torch.full((1, 6), float("nan"))
+                with patch.object(network, "forward", return_value=bad):
+                    with self.assertRaisesRegex(ValueError, "logits"):
+                        demo["predict"](sample)
+                with patch("torch.softmax", return_value=bad):
+                    with self.assertRaisesRegex(ValueError, "probabilities"):
+                        demo["predict"](sample)
+                with torch.no_grad():
+                    next(model.parameters()).fill_(float("nan"))
+                with self.assertRaisesRegex(ValueError, "weights"):
+                    save(model, checkpoint)
+                self.assertEqual(checkpoint.read_bytes(), before)
+                torch.save(model.state_dict(), checkpoint)
+                with self.assertRaisesRegex(ValueError, "weights"):
+                    demo["predict"](sample)

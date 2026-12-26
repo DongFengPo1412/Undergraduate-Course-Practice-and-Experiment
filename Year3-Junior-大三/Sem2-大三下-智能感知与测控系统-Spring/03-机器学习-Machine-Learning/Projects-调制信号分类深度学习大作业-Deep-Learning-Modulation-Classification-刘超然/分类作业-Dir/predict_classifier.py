@@ -5,6 +5,8 @@ from PIL import Image
 import os
 from pathlib import Path
 import sys
+import json
+import tempfile
 
 # Define model structure matching scratch_train_classifier.py
 class ConstellationCNN(nn.Module):
@@ -55,7 +57,9 @@ def predict(image_path):
         raise FileNotFoundError(f"Model file not found: {model_path}")
         
     model = ConstellationCNN(num_classes=len(classes)).to(device)
-    model.load_state_dict(torch.load(model_path, map_location=device))
+    model.load_state_dict(torch.load(model_path, map_location=device, weights_only=True))
+    if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
+        raise ValueError("Non-finite classifier weights")
     model.eval()
     
     transform = transforms.Compose([
@@ -73,7 +77,11 @@ def predict(image_path):
     
     with torch.no_grad():
         output = model(image_tensor)
+        if not torch.isfinite(output).all():
+            raise ValueError("Non-finite classifier logits")
         probabilities = torch.softmax(output, dim=1)
+        if not torch.isfinite(probabilities).all():
+            raise ValueError("Non-finite classifier probabilities")
         confidence, predicted_idx = torch.max(probabilities, 1)
         
     pred_class = classes[predicted_idx.item()]
@@ -105,7 +113,9 @@ if __name__ == "__main__":
                 "confidence": conf
             })
                 
-        # Write results to verification_results.json for the report script to consume
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "verification_results.json"), 'w', encoding='utf-8') as f:
-            import json
-            json.dump(results, f, indent=4, ensure_ascii=False)
+        report = Path(__file__).resolve().with_name("verification_results.json")
+        with tempfile.TemporaryDirectory(dir=report.parent) as tmp:
+            staged = Path(tmp) / report.name
+            staged.write_text(json.dumps(results, indent=4, ensure_ascii=False, allow_nan=False),
+                              encoding="utf-8")
+            os.replace(staged, report)

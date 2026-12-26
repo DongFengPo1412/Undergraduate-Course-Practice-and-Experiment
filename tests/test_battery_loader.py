@@ -28,6 +28,13 @@ class BatteryInputTests(unittest.TestCase):
         x,y = module.load_battery_data(path)
         self.assertEqual(x.shape,(1,4)); self.assertAlmostEqual(float(y[0]),0.8,places=6)
 
+    def test_finite_double_outside_training_range_is_rejected(self):
+        for value in ([1, 2, 3, 4, 1e40], [1e40, 2, 3, 4, 0.9]):
+            path = self.workbook([['cc_duration', 'cv_duration', 'timeInterval', 'ica_max', 'SOH'],
+                                  [1, 2, 3, 4, 0.8], value])
+            with self.assertRaisesRegex(ValueError, "float32"):
+                module.load_battery_data(path)
+
     def test_empty_workbook_rejected(self):
         path = self.workbook([['cc_duration','cv_duration','timeInterval','ica_max','SOH']])
         with self.assertRaises(ValueError): module.load_battery_data(path)

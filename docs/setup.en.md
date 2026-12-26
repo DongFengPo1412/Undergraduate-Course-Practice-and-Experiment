@@ -12,6 +12,8 @@ Inspect entry points for sound playback, device access, long training, and write
 
 Classification checks the six class folders before training. In a working copy of the regression assignment, run `python preprocess_data.py` followed by `python train_regressor.py`. Preprocessing replaces `battery_data.npz` only on success. Training rechecks SHA-256 for all eight workbooks. Regenerate older caches before training.
 
+New SOH checkpoints store scaling values as lists. Each script reloads the staged file with `weights_only=True` and checks a prediction on one test sample. The historical Project2 checkpoint retains its NumPy format. When R² is undefined, the regression assignment records `r2_score: null` and `r2_reason` in `regression_metrics.json`.
+
 ## Current verification
 
-Two SOH loader tests use synthetic Excel data without network training or historical weights. Historic accuracy, FPGA timing, course hardware, and PLECS dynamics were not revalidated.
+Three SOH loader tests use synthetic workbooks. Other regressions cover single and constant targets, checkpoint reloads, invalid weights and non-finite classifier outputs. Historical metrics remain as reported.

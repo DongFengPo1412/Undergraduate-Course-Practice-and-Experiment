@@ -5,6 +5,7 @@ import torch.optim as optim
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader, random_split
 import os
+import tempfile
 import hashlib
 import json
 from pathlib import Path
@@ -36,6 +37,19 @@ def save_split(path, train_set, test_set):
                 "train": filenames(train_set), "test": filenames(test_set)}
     Path(path).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
                           encoding="utf-8")
+
+
+def save_checked_model(model, path):
+    if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
+        raise ValueError("Non-finite classifier weights")
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as tmp:
+        staged = Path(tmp) / "modulation_model.pth"
+        torch.save(model.state_dict(), staged)
+        restored = torch.load(staged, weights_only=True, map_location="cpu")
+        model.load_state_dict(restored, strict=True)
+        if not all(torch.isfinite(t).all() for t in model.state_dict().values()):
+            raise ValueError("Non-finite checkpoint")
+        os.replace(staged, path)
 
 
 def main():
@@ -118,6 +132,8 @@ def main():
             optimizer.zero_grad()
             outputs = model(images)
             loss = criterion(outputs, labels)
+            if not torch.isfinite(loss):
+                raise ValueError(f"Non-finite training loss at epoch {epoch + 1}")
             loss.backward()
             optimizer.step()
             
@@ -134,7 +150,9 @@ def main():
             for images, labels in test_loader:
                 images, labels = images.to(device), labels.to(device)
                 outputs = model(images)
-                _, predicted = torch.max(outputs.data, 1)
+                if not torch.isfinite(outputs).all():
+                    raise ValueError("Non-finite evaluation logits")
+                _, predicted = torch.max(outputs, 1)
                 total += labels.size(0)
                 correct += (predicted == labels).sum().item()
                 
@@ -146,7 +164,7 @@ def main():
     
     # Save model weights
     model_path = os.path.join(current_dir, "modulation_model.pth")
-    torch.save(model.state_dict(), model_path)
+    save_checked_model(model, model_path)
     save_split(Path(current_dir) / "modulation_split.json", train_dataset, test_dataset)
     with open(model_path, "rb") as checkpoint:
         print(f"Saved {model_path}  SHA-256 {hashlib.sha256(checkpoint.read()).hexdigest()}")
