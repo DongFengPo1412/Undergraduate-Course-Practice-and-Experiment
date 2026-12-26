@@ -105,6 +105,18 @@ class CourseExamples(unittest.TestCase):
             self.assertLess(abs(int(image[0, 0, 0]) - 25), 2)
             self.assertLess(abs(int(image[0, -1, 0]) - 210), 2)
 
+    def test_soh_verification_matches_one_based_plot_including_last_sample(self):
+        script = next(CLASSIFIER.parents[1].glob("Projects-*/回归作业-Dir/train_regressor.py"))
+        rows = runpy.run_path(str(script))["verification_rows"]
+        for size in (99, 100, 499, 500, 999, 1000, 1913):
+            with self.subTest(size=size):
+                actual = np.arange(size, dtype=float)
+                predicted = actual + 0.25
+                expected = [{"cycle": cycle, "actual_soh": cycle - 1,
+                             "predicted_soh": cycle - 0.75, "error": 0.25}
+                            for cycle in (100, 500, 1000) if cycle <= size]
+                self.assertEqual(rows(actual, predicted), expected)
+
     def test_archived_battery_input(self):
         script = next(CLASSIFIER.parents[1].glob("Projects-*/回归作业-Dir/preprocess_data.py"))
         demo = runpy.run_path(str(script))

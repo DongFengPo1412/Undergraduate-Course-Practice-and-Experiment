@@ -30,6 +30,20 @@ class BatteryMLP(nn.Module):
     def forward(self, x):
         return self.net(x)
 
+def verification_rows(y_test, y_pred):
+    rows = []
+    for cycle in (100, 500, 1000):
+        if cycle <= len(y_test):
+            index = cycle - 1
+            rows.append({
+                "cycle": cycle,
+                "actual_soh": float(y_test[index]),
+                "predicted_soh": float(y_pred[index]),
+                "error": float(abs(y_test[index] - y_pred[index])),
+            })
+    return rows
+
+
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -123,21 +137,9 @@ def main():
         "test_sample_count": len(y_test)
     }
     
-    # We will pick a few specific cycle indexes for verification in the report
-    # e.g., cycle 100, cycle 500, cycle 1000
-    verification_cycles = [100, 500, 1000]
-    verifications = []
-    for cycle in verification_cycles:
-        if cycle < len(y_test):
-            verifications.append({
-                "cycle": cycle,
-                "actual_soh": float(y_test[cycle]),
-                "predicted_soh": float(y_pred[cycle]),
-                "error": float(abs(y_test[cycle] - y_pred[cycle]))
-            })
-            
-    metrics["verifications"] = verifications
-    
+    # The plot and JSON both number the first test sample as cycle 1.
+    metrics["verifications"] = verification_rows(y_test, y_pred)
+
     metrics_path = os.path.join(current_dir, "regression_metrics.json")
     with open(metrics_path, 'w', encoding='utf-8') as f:
         json.dump(metrics, f, indent=4, ensure_ascii=False)
