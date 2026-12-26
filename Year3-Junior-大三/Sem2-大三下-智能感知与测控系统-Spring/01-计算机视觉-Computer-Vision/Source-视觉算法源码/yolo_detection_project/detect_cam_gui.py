@@ -339,21 +339,29 @@ class YOLODetectionApp:
                 labels = []
                 latency = 0
             else:
-                # 记录推理起始时间
-                start_t = time.perf_counter()
-                results = model.predict(source=frame, conf=conf_val, verbose=False)
-                latency = (time.perf_counter() - start_t) * 1000  # ms
+                try:
+                    # 记录推理起始时间
+                    start_t = time.perf_counter()
+                    results = model.predict(source=frame, conf=conf_val, verbose=False)
+                    latency = (time.perf_counter() - start_t) * 1000  # ms
 
-                # 绘制目标边界框
-                annotated = results[0].plot()
+                    # 绘制目标边界框
+                    annotated = results[0].plot()
 
-                # 统计检测到的类别
-                labels = []
-                if results[0].boxes is not None:
-                    for box in results[0].boxes:
-                        class_id = int(box.cls[0])
-                        class_name = model.names[class_id]
-                        labels.append(class_name)
+                    # 统计检测到的类别
+                    labels = []
+                    if results[0].boxes is not None:
+                        for box in results[0].boxes:
+                            class_id = int(box.cls[0])
+                            class_name = model.names[class_id]
+                            labels.append(class_name)
+                except Exception:
+                    # Match the success path: obsolete results and errors belong
+                    # to the replaced model, not to the next frame or screenshot.
+                    with self.model_lock:
+                        if model is not self.current_model:
+                            continue
+                    raise
 
             # 2. 计算 FPS
             curr_time = time.perf_counter()

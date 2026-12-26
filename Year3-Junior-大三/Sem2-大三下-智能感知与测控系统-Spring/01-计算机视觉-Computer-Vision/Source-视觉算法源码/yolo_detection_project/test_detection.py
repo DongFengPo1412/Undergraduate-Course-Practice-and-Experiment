@@ -93,6 +93,15 @@ class DetectionTests(unittest.TestCase):
             ask.assert_called_once()
 
     def test_old_inference_cannot_consume_new_model_screenshot(self):
+        self._check_switch_during_prediction(None)
+
+    def test_late_model_error_does_not_end_capture(self):
+        self._check_switch_during_prediction("predict")
+
+    def test_late_plot_error_does_not_end_capture(self):
+        self._check_switch_during_prediction("plot")
+
+    def _check_switch_during_prediction(self, fault):
         app = self.app
         old_result, new_result = MagicMock(boxes=None), MagicMock(boxes=None)
         new_model = MagicMock()
@@ -102,13 +111,18 @@ class DetectionTests(unittest.TestCase):
             app.events.put(("model", app.model_request, "B", new_model, None))
             app._handle_events()
             app.trigger_screenshot()
+            if fault == "predict":
+                raise RuntimeError("obsolete prediction")
+            if fault == "plot":
+                old_result.plot.side_effect = RuntimeError("obsolete plot")
             return [old_result]
 
         app.current_model.predict.side_effect = select_and_capture
         with patch.object(self.gui, "cv2") as cv:
             cv.VideoCapture.return_value.read.side_effect = [(True, 1), (True, 2), (False, None)]
             app.camera_thread(1)
-            new_model.predict.assert_called_once()
+            cv.VideoCapture.return_value.release.assert_called_once()
+            new_model.predict.assert_called_once_with(source=2, conf=app.confidence, verbose=False)
             cv.imwrite.assert_called_once()
             self.assertIs(cv.imwrite.call_args.args[1], new_result.plot.return_value)
 
