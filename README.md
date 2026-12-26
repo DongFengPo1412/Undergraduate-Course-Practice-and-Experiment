@@ -57,6 +57,8 @@ The collection includes personal assignments, team experiments, instructor examp
 
 Enter a course directory and select MATLAB/Simulink, PLECS, Vivado, STM32CubeIDE, or Python from its actual project files; there is no repository-wide build command. Check datasets, external libraries, and hardware separately. The control and motor courses link to the original lab reports. The pattern recognition course links to the MATLAB examples and LIBSVM files. The face classifier uses the same five stratified folds throughout the grid search and fits the scaler on each fold’s training split.
 
+Open the eight Visual Studio solutions from their `.sln` files. The five STM32F746 labs share drivers and startup files. Assemble them first with `export_f746.py`. The [setup notes](docs/setup.en.md) also cover Vivado projects, calculator fragments, DC motor models and the DTMF exercise.
+
 The checkerboard example applies lens distortion before correction. The face blend accepts image paths.
 
 - **Modulation classification** — Before training, `Project1` matches all six class folders to the inference label order. Both scripts use the same checkpoint path and report its SHA-256. Training uses seed 42 for the 80/20 split and records sample paths in `modulation_split.json`. The older assignment reuses the images but keeps separate weights. Both predictors reject non-finite weights, logits and probabilities.
