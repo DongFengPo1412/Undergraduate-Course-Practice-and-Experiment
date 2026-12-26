@@ -203,11 +203,13 @@ class YOLODetectionApp:
 
     def draw_placeholder(self):
         self.canvas.delete("all")
+        self.canvas.image = None
         self.canvas.create_rectangle(0, 0, self.canvas_width, self.canvas_height, fill="#151515")
         self.canvas.create_text(
             self.canvas_width // 2,
             self.canvas_height // 2,
-            text="📷 摄像头未启动\n\n请点击左侧控制面板的【启动摄像头】开始实时检测",
+            text=("等待当前模型的首帧检测结果…" if self.is_running else
+                  "📷 摄像头未启动\n\n请点击左侧控制面板的【启动摄像头】开始实时检测"),
             fill="#888888",
             justify=tk.CENTER,
             font=("Microsoft YaHei", 11)
@@ -253,6 +255,7 @@ class YOLODetectionApp:
                     self.save_screenshot_flag = False
                     self.current_model = model
                     self.active_model_name = name
+                self._clear_preview()
                 self.set_status(f"成功载入模型: {name}")
             elif token == self.camera_session and self.is_running:
                 if kind == "end":
@@ -276,10 +279,13 @@ class YOLODetectionApp:
             self.save_screenshot_flag = False
         self.btn_camera.config(text="▶ 启动摄像头", bg="#10B981", activebackground="#059669")
         self.btn_screenshot.config(state=tk.DISABLED)
+        self._clear_preview()
+        self.set_status("摄像头已停止。")
+
+    def _clear_preview(self):
         self.lbl_fps.config(text="采集处理帧率: -- FPS")
         self.lbl_latency.config(text="预测调用耗时: -- ms")
         self.list_objects.delete(0, tk.END)
-        self.set_status("摄像头已停止。")
         self.draw_placeholder()
 
     def toggle_camera(self):

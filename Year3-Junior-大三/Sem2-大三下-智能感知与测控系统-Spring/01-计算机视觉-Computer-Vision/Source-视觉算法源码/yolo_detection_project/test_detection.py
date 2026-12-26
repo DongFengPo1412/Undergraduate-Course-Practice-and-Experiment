@@ -67,6 +67,48 @@ class DetectionTests(unittest.TestCase):
         app.update_gui_loop()
         app.lbl_fps.config.assert_called_with(text="采集处理帧率: 3.0 FPS")
 
+    def test_successful_switch_clears_display_until_first_matching_frame(self):
+        app = self.app
+        del app.draw_placeholder  # Use the actual placeholder with a fake canvas.
+        app.window, app.conf_var, app.canvas = MagicMock(), MagicMock(), MagicMock()
+        app.canvas_width = app.canvas_height = 80
+        frame = MagicMock()
+        frame.shape = (20, 20, 3)
+        old = dict(frame=frame, session=1, model=app.current_model, latency=137,
+                   objects=["cat"], fps=30)
+        app.frame_queue.put_nowait(old)
+        image = self.gui.PIL.Image.new("RGB", (20, 20))
+        with patch.object(self.gui.PIL.Image, "fromarray", return_value=image), \
+             patch.object(self.gui.PIL.ImageTk, "PhotoImage", side_effect=["A", "B"]):
+            app.update_gui_loop()
+            self.assertEqual(app.canvas.image, "A")
+            app.canvas.delete.reset_mock()
+            app.list_objects.delete.reset_mock()
+            app.events.put(("model", 0, "bad", None, "load failed"))
+            app.update_gui_loop()
+            self.assertEqual(app.canvas.image, "A")
+            app.list_objects.delete.assert_not_called()
+            app.lbl_latency.config.assert_called_with(text="预测调用耗时: 137 ms")
+
+            model = MagicMock()
+            app.model_request += 1
+            app.events.put(("model", app.model_request, "B", model, None))
+            app.frame_queue.put_nowait(old)
+            app.update_gui_loop()
+            self.assertEqual(app.active_model_name, "B")
+            app.canvas.delete.assert_called_once_with("all")
+            self.assertIsNone(app.canvas.image)
+            self.assertIn("首帧", app.canvas.create_text.call_args.kwargs["text"])
+            app.list_objects.delete.assert_called_once_with(0, self.gui.tk.END)
+            app.lbl_fps.config.assert_called_with(text="采集处理帧率: -- FPS")
+            app.lbl_latency.config.assert_called_with(text="预测调用耗时: -- ms")
+
+            app.frame_queue.put_nowait(dict(old, model=model, objects=["car"], latency=165))
+            app.update_gui_loop()
+            self.assertEqual(app.canvas.image, "B")
+            app.lbl_latency.config.assert_called_with(text="预测调用耗时: 165 ms")
+            app.list_objects.insert.assert_called_with(self.gui.tk.END, " car: 1")
+
     def test_late_load_cannot_replace_selection_or_error(self):
         app = self.app
         pending = []
