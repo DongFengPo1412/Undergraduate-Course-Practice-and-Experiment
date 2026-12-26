@@ -10,18 +10,17 @@ module v1(
     input [11:0] sw,
     input [3:0] col,
     output [3:0] row,
-    output [11:0] led,
+    output reg [11:0] led,
     output [7:0] seg,
     output [5:0] an
     );
  wire clk_ms,clk_20ms;
  wire [15:0] btnout;
  //reg [3:0] row=1; 
- reg [11:0] led; 
  reg [23:0] showdat=0;
 ip_disp a(
      .clk(clk),
-    .rst(0),
+    .rst(1'b0),
     .dispdata(showdat),
     .seg(seg),
     .an(an)

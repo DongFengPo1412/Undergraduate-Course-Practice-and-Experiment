@@ -107,7 +107,7 @@ module seg_disp #(
             seg_sel <= {{SEG_NUM}{1'b0}};
         end
         else if(add_sel_r)begin//将1右移sel_ff0位之后取反，seg_sel的第sel_ff0输出低电平，对应的第sel_ff0个数码管被点亮了，其余位输出高电平，对应的数码管熄灭；
-            seg_sel <= ~({1'b1,{{SEG_NUM-1}{1'b0}}} >> sel_ff0);//~(6'h1<<sel_ff0);
+            seg_sel <= ~({1'b1,{(SEG_NUM-1){1'b0}}} >> sel_ff0);//~(6'h1<<sel_ff0);
         end
     end
 

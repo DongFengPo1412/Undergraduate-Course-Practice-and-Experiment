@@ -34,7 +34,7 @@ module display_control (
         seg_encoding[15] = 8'b10001110; // F
     end
 
-    // Refresh rate logic (1kHz refresh rate assumed)
+    // Advance one digit per 2^20 clock cycles
     always @(posedge clk or posedge rst) begin
         if (rst)
             refresh_counter <= 0;
@@ -47,7 +47,7 @@ module display_control (
         if (rst)
             current_digit <= 0;
         else if (refresh_counter == 0)
-            current_digit <= current_digit + 1;
+            current_digit <= current_digit == 5 ? 0 : current_digit + 1'b1;
     end
 
     // Anode control logic
@@ -63,66 +63,69 @@ module display_control (
         endcase
     end
 
-    // IEEE 754 to decimal conversion (simple approximation)
-    wire [31:0] integer_part;
-    wire [31:0] fractional_part;
+    wire [31:0] integer_part, fractional_part;
+    wire valid;
     ieee754_to_decimal convertor (
         .ieee754_num(ieee754_num),
         .integer_part(integer_part),
-        .fractional_part(fractional_part)
+        .fractional_part(fractional_part),
+        .valid(valid)
     );
 
-    // Assign digits based on mode
+    reg numeric, blank;
+    integer i;
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            digit[0] <= 0;
-            digit[1] <= 0;
-            digit[2] <= 0;
-            digit[3] <= 0;
-            digit[4] <= 0;
-            digit[5] <= 0;
+            blank <= 1;
+            numeric <= 0;
+            for (i = 0; i < 6; i = i + 1)
+                digit[i] <= 0;
+        end else if (mode == 2'b01) begin
+            // The operator input is displayed as its hexadecimal code.
+            blank <= 0;
+            numeric <= 0;
+            digit[0] <= operator[3:0];
+            digit[1] <= operator[7:4];
+            for (i = 2; i < 6; i = i + 1)
+                digit[i] <= 0;
         end else begin
-            case (mode)
-                2'b00: begin // Input 1
-                    digit[0] <= integer_part % 10;
-                    digit[1] <= (integer_part / 10) % 10;
-                    digit[2] <= (integer_part / 100) % 10;
-                    digit[3] <= fractional_part % 10;
-                    digit[4] <= (fractional_part / 10) % 10;
-                    digit[5] <= (fractional_part / 100) % 10;
-                end
-                2'b01: begin // Operator
-                    digit[0] <= operator[7:4];
-                    digit[1] <= operator[3:0];
-                    digit[2] <= 0;
-                    digit[3] <= 0;
-                    digit[4] <= 0;
-                    digit[5] <= 0;
-                end
-                2'b10: begin // Input 2
-                    digit[0] <= integer_part % 10;
-                    digit[1] <= (integer_part / 10) % 10;
-                    digit[2] <= (integer_part / 100) % 10;
-                    digit[3] <= fractional_part % 10;
-                    digit[4] <= (fractional_part / 10) % 10;
-                    digit[5] <= (fractional_part / 100) % 10;
-                end
-                2'b11: begin // Result
-                    digit[0] <= integer_part % 10;
-                    digit[1] <= (integer_part / 10) % 10;
-                    digit[2] <= (integer_part / 100) % 10;
-                    digit[3] <= fractional_part % 10;
-                    digit[4] <= (fractional_part / 10) % 10;
-                    digit[5] <= (fractional_part / 100) % 10;
-                end
-            endcase
+            blank <= !valid;
+            numeric <= 1;
+            digit[0] <= fractional_part % 10;
+            digit[1] <= (fractional_part / 10) % 10;
+            digit[2] <= fractional_part / 100;
+            digit[3] <= integer_part % 10;
+            digit[4] <= (integer_part / 10) % 10;
+            digit[5] <= integer_part / 100;
         end
     end
 
-    // Cathode control logic
     always @(*) begin
-        seg = 8'b11111111; // Default off
-        seg = seg_encoding[digit[current_digit]];
+        seg = 8'hff;
+        if (!blank) begin
+            seg = seg_encoding[digit[current_digit]];
+            if (numeric && current_digit == 3)
+                seg[7] = 0; // active-low decimal point after the units digit
+        end
     end
+endmodule
 
+// Six digits, no sign position. Truncate nonnegative binary32 values to
+// thousandths and blank out-of-range values, including infinity and NaN.
+module ieee754_to_decimal (
+    input wire [31:0] ieee754_num,
+    output wire [31:0] integer_part,
+    output wire [31:0] fractional_part,
+    output wire valid
+);
+    wire [7:0] exponent = ieee754_num[30:23];
+    wire [33:0] scaled = {1'b1, ieee754_num[22:0]} * 34'd1000;
+    assign valid = (ieee754_num[30:0] == 0) ||
+                   (!ieee754_num[31] && ieee754_num[30:0] < 31'h447a0000);
+    // binary32 normal value = significand * 2^(exponent - 150).
+    // Exponents below 117 (including subnormals) cannot reach 0.001.
+    wire [19:0] milli = valid && exponent >= 117 ?
+                        scaled >> (8'd150 - exponent) : 20'd0;
+    assign integer_part = milli / 1000;
+    assign fractional_part = milli % 1000;
 endmodule

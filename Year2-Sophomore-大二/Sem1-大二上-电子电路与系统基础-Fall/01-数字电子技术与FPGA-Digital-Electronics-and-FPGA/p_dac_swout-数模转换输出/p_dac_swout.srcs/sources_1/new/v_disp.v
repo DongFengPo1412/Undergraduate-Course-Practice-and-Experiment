@@ -2,13 +2,11 @@ module ip_disp(
     input clk,
     input rst,
     input [23:0] dispdata,
-    output [7:0] seg,
-    output [5:0] an
+    output reg [7:0] seg = 8'd0,
+    output reg [5:0] an = 6'b111110
     );
     reg[14:0] divclk_cnt = 0;      //分频计数值
     reg divclk = 0;                //分频后的时钟
-    reg [7:0] seg=0;               //段码
-    reg [5:0] an=6'b111110;          //位码
     reg [3:0] disp_dat=0;          //要显示的数据    
     reg [2:0] disp_bit=0;          //要显示的位       
     parameter maxcnt=25000;

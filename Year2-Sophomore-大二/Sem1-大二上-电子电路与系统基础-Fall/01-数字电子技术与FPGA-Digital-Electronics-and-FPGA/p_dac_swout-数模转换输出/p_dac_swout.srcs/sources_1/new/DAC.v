@@ -21,7 +21,7 @@ module DAC(
    assign DAC_DATA=sw[7:0];   
    ip_disp a(
         .clk(clk),
-       .rst(0),
+       .rst(1'b0),
        .dispdata({16'b0,sw[7:0]}),
        .seg(seg),
        .an(an)

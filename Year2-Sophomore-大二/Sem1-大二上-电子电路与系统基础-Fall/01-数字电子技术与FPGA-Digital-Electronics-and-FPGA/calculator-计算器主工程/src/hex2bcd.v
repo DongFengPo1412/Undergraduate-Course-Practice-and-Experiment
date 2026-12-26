@@ -90,7 +90,7 @@ module hex2bcd #(
         end
         else if(add_cnt)begin
             if(cnt==0)begin//初始时将输入数据左移三位保存；
-                data_shift <= {{{OUT_DATA_W-3}{1'b0}},din_ff0,3'b0};
+                data_shift <= {{(OUT_DATA_W*4-3){1'b0}},din_ff0,3'b0};
             end
             else begin//计数器加一条件有效时，将移位寄存器数据左移一位；
                 data_shift <= {data_compare[OUT_DATA_W*4-2:0],data_shift[IN_DATA_W-1:0],1'b0};

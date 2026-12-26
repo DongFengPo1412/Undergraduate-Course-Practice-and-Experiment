@@ -41,10 +41,10 @@ module adda_test(
 
 ////寄存器定义
 reg [8:0] rom_addr;
-reg [23:0] accumulator;
+reg [23:0] accumulator = 0;
 reg [7:0] ad_data;
-reg [2:0] cnt;
-reg [19:0] count;
+reg [2:0] cnt = 0;
+reg [19:0] count = 0;
 reg key_scan4; //按键扫描值KEY4
 reg key_scan3; //按键扫描值KEY3
 reg key_scan2; //按键扫描值KEY2
@@ -57,11 +57,11 @@ reg flag_key4;
 reg flag_key3;
 reg flag_key2;
 reg flag_key1;
-reg fifo_rst;
-reg wr_en;
-reg rd_en;
+reg fifo_rst = 0;
+reg wr_en = 0;
+reg rd_en = 0;
 
-reg [23:0]step;
+reg [23:0]step = 0;
 (*KEEP = "TRUE" *)
 
 wire [7:0] fifo_out;
@@ -88,7 +88,7 @@ PLL PLL_inst
     .clk_out1(daclk),     // OUT 50MHz
     .clk_out2(clk_25),     // OUT 25MHz
     // Status and control signals
-    .reset(0),// IN
+    .reset(1'b0),// IN
     .locked(LOCKED));      // OUTA
 
 ///输出PLL的锁定标志至LED0

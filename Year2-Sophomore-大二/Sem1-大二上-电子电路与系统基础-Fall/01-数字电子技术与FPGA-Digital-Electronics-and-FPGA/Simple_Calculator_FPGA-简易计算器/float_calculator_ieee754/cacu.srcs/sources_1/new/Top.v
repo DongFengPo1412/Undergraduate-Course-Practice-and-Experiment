@@ -1,6 +1,5 @@
 `timescale 1ns / 1ps
 
-
 module Top(
     input clk,
     input rst,
@@ -12,42 +11,28 @@ module Top(
     output [5:0] an
     );
 
-reg clkout =0;
-
-
-
+wire clkout;
+wire [15:0] btn_out;
+wire [2:0] S;
+wire [31:0] data1, data2, data_iee754_1, data_iee754_2, C;
+wire error, ready;
+assign led = 12'd0; // no LED function in this display experiment
+// The original one-hot scanner has no ASCII decoder or calculation trigger.
+wire start = 1'b0;
 
 div50 div50(//分频，用于时钟消抖
     .clkin(clk),
-    .clr(clr),
+    .clr(rst),
     .clkout(clkout)
 );
 
-
-
-
-operation_ctrl control(//控制模块，整体的状态机
-    .clk(clk),
-    .rst_n(rst),
-    .din_key(btn_out),
-    .din_key_vld(),
-    .mult_in(),
-    .mult_en(),
-    .data1(),
-    .dout()
-
-);
-
-
-
 v_ajxd uut_ajxd(    //调用按键消抖动IP
-    .clk(clk_ms),
+    .clk(clk),
     .btn_clk(clkout),
     .col(col),
     .row(row),
-    .btn_out(btnout)
+    .btn_out(btn_out)
  );
-
 
 //数据转化，将输入的数转为浮点数,第一个数
 input_parser inpu_data1(
@@ -58,7 +43,6 @@ input_parser inpu_data1(
     .operator(S)
 );
 
-
 input_parser inpu_data2(
     .clk(clk),
     .reset(rst),
@@ -66,25 +50,23 @@ input_parser inpu_data2(
     .float_output(data2)
 );
 
-float_to_ieee754 data1
+float_to_ieee754 convert1
 (
     .value(data1),
     .ieee754_val(data_iee754_1)
 );
 
-float_to_ieee754 data2
+float_to_ieee754 convert2
 (
-    .value(data1),
+    .value(data2),
     .ieee754_val(data_iee754_2)
 );
 
-
-
 ALU_float ALU_float( //计算模块，用于实现计算
         .clk(clk),
-        .rst_n(rst),//复位信号
+        .rst_n(!rst),//复位信号
         .start(start),
-        .S(S),
+        .S(S[1:0]),
         .A(data_iee754_1),
         .B(data_iee754_2),
         .C(C),
@@ -97,12 +79,7 @@ float_display disp
     .float_in(C),
     .clk(clk),
     .seg(seg),
-    .dig(dig)
+    .dig(an)
 );
-
-
-
-
-
 
 endmodule

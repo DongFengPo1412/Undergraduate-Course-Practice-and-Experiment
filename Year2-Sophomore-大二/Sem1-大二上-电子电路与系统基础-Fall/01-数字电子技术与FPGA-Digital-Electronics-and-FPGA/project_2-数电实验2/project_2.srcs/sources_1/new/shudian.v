@@ -47,17 +47,6 @@ module Converter(
     output reg [6:0] twos_complement    // 二进制补码输出，7位
 );
 
-// 将原码转换为十进制
-function [5:0] to_decimal;
-    input [5:0] num;
-begin
-    if (num[5]) // 如果符号位为1，表示负数
-        to_decimal = ({1'b0, num[4:0]}); // 直接返回负值
-    else
-        to_decimal = num[4:0]; // 正数直接返回
-end
-endfunction
-
 // BCD转换函数
 function [11:0] to_BCD;
     input [5:0] num;
@@ -65,7 +54,7 @@ function [11:0] to_BCD;
     reg [3:0] ones; // 存储个位数
     reg [5:0] decimal_value; // 存储十进制值
 begin
-    decimal_value = to_decimal(num); // 将原码转换为十进制
+    decimal_value = {1'b0, num[4:0]}; // 原码幅值，BCD 的符号位单独保留
     tens = decimal_value / 10; // 计算十位数
     ones = decimal_value % 10; // 计算个位数
     
@@ -82,9 +71,9 @@ function [6:0] to_twos_complement;
     input [5:0] num;
 begin
     if (num[5]) // 若最高位为1，表示负数
-        to_twos_complement = {1'b1, ~num[4:0] + 1}; // 取反加一并添加符号位
+        to_twos_complement = 7'd0 - {2'b00, num[4:0]}; // 在 7 位宽度内取负，正负零均为零
     else
-        to_twos_complement = {1'b0, num[4:0]}; // 正数直接返回并添加符号位
+        to_twos_complement = {2'b00, num[4:0]}; // 正数直接返回并添加符号位
 end
 endfunction
 

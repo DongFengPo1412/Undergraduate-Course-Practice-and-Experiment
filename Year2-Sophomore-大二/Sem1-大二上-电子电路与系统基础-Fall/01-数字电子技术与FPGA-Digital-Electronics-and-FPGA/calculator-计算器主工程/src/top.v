@@ -16,25 +16,24 @@ module top #(
 );
     wire                [3 : 0]             key_out     ;
     wire                                    key_vld     ;
-    wire                                    div_en      ;
     wire                                    mult_en     ;
     wire                [26 : 0]            data1       ;
     wire                [26 : 0]            data2       ;
     wire                [26 : 0]            product     ;
     wire                                    product_vld ;
-    wire                [26 : 0]            quotient    ;
-    wire                                    quotient_vld;
     wire                [26 : 0]            operat_out  ;
-    wire                [31 : 0]            bcd_out     ;
-    wire                [6 : 0]             segment     ;//八段数码管段选信号；
+    wire                [35 : 0]            bcd_out     ;
+    wire                [7 : 0]             segment     ;//八段数码管段选信号；
     wire                [SEG_NUM - 1 : 0]   seg_sel     ;//八段数码管位选信号；
     wire                                    sel_vld     ;
 
-    wire                [31 : 0]            float_data1;   // 浮点数输入1
-    wire                [31 : 0]            float_data2;   // 浮点数输入2
-    wire                [31 : 0]            float_result;  // 浮点数运算结果
-    wire                                    float_en;       // 浮点运算使能
-    wire                                    float_vld;      // 浮点运算结果有效指示信号
+    // This archived display fragment has no multiplier or 74HC595 driver.
+    // Keep their inactive ports deterministic. ALU_float has its own testbench.
+    assign product = 27'd0;
+    assign product_vld = 1'b0;
+    assign ds = 1'b0;
+    assign sclk = 1'b0;
+    assign rclk = 1'b0;
 
     //例化矩阵键盘，按键检测模块；
     key_scan #(
@@ -48,17 +47,6 @@ module top #(
         .key_row    ( key_row   ),//矩阵键盘行输出信号；
         .key_out    ( key_out   ),//矩阵键盘被按下按键的编号；
         .key_vld    ( key_vld   ) //矩阵键盘被按下键盘编号有效指示信号；
-    );
-
-    //例化浮点运算模块
-    ALU_float u_ALU_float (
-        .clk        ( clk           ),  // 系统时钟
-        .rst_n      ( rst_n         ),  // 系统复位，低电平有效
-        .start         ( float_en      ),  // 浮点运算使能信号
-        .A      ( float_data1   ),  // 浮点数输入1
-        .B      ( float_data2   ),  // 浮点数输入2
-        .C     ( float_result  ),  // 浮点运算结果
-        .error        ( float_vld     )   // 运算结果有效指示信号
     );
 
     //例化运算控制模块；
@@ -97,7 +85,8 @@ module top #(
     u_seg_disp (
         .clk        ( clk       ),//系统时钟信号，默认12MHz。
         .rst_n      ( rst_n     ),//系统复位信号，低电平有效；
-        .din        ( bcd_out   ),//将BCD码进行显示；
+        .dp         ( {SEG_NUM{1'b0}} ),
+        .din        ( bcd_out[SEG_NUM*4-1:0] ),//将BCD码进行显示；
         .segment    ( segment   ),//数码管的段选信号；
         .seg_sel    ( seg_sel   ),//数码管的位选信号；
         .dout_vld   ( sel_vld   )

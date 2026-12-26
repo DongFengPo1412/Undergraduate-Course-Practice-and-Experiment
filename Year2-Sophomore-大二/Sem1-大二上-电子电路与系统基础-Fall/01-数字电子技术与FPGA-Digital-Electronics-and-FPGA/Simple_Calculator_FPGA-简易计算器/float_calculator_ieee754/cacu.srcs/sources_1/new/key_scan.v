@@ -2,14 +2,13 @@ module v_ajxd(
     input clk,
     input btn_clk,
     input [3:0] col,
-    output [3:0] row,
+    output reg [3:0] row = 4'b0001,
     output [15:0] btn_out
     );
     reg[15:0] btn=0;    
     reg[15:0] btn0=0;
     reg[15:0] btn1=0;
     reg[15:0] btn2=0;
-    reg[3:0] row=4'b0001;
     always @ (posedge clk)
     begin
     	if (row[3:0]==4'b1000)
