@@ -18,6 +18,17 @@ CLASSIFIER = next(ROOT.glob("Year3*/*/03-*/Project1-*/src/train_classifier.py"))
 
 
 class CourseExamples(unittest.TestCase):
+    def test_required_image_errors_reach_the_command_line(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            (dest / "Assets").mkdir()
+            for name in ("face_blend.py", "image_inpainting.py", "image_stitching.py"):
+                script = dest / name
+                shutil.copyfile(CAMERA.with_name(name), script)
+                with self.subTest(script=name), self.assertRaises(SystemExit) as result:
+                    runpy.run_path(str(script), run_name="__main__")
+                self.assertEqual(result.exception.code, 1)
+
     def test_barrel_distortion_round_trip(self):
         demo = runpy.run_path(str(CAMERA))
         grid = demo["draw_checkerboard"]()

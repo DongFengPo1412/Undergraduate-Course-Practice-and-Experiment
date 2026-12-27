@@ -40,7 +40,9 @@ def restore_image(corrupted_path, output_path):
     inpainted = cv2.inpaint(img_corrupted, mask, inpaintRadius=5, flags=cv2.INPAINT_TELEA)
 
     # Save output supporting Chinese paths
-    _, buf = cv2.imencode(".jpg", inpainted)
+    ok, buf = cv2.imencode(".jpg", inpainted)
+    if not ok or not buf.size:
+        raise OSError("Cannot encode JPEG output")
     buf.tofile(output_path)
     print(f"Restoration complete! Output saved to: {output_path}")
     return True
@@ -57,3 +59,4 @@ if __name__ == "__main__":
         print("Image restoration executed successfully!")
     else:
         print("Image restoration execution failed.")
+        raise SystemExit(1)

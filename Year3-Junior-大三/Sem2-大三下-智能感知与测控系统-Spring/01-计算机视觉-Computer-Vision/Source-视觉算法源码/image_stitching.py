@@ -20,7 +20,9 @@ def imread_unicode(path):
     return cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
 
 def imwrite_unicode(path, img):
-    _, buf = cv2.imencode(".jpg", img)
+    ok, buf = cv2.imencode(".jpg", img)
+    if not ok or not buf.size:
+        raise OSError("Cannot encode JPEG output")
     buf.tofile(path)
 
 # Auto-crop black boundaries
@@ -82,7 +84,7 @@ def run_stitching():
         plt.axis('off')
         
         plt.subplot(2, 1, 2)
-        plt.title("After Correction (Optimized: Cylindrical Stitching + Auto-Crop)", fontsize=14)
+        plt.title("OpenCV Panorama Stitching + Outer Crop", fontsize=14)
         plt.imshow(cv2.cvtColor(final_result, cv2.COLOR_BGR2RGB))
         plt.axis('off')
         
@@ -99,4 +101,4 @@ def run_stitching():
         return False
 
 if __name__ == "__main__":
-    run_stitching()
+    raise SystemExit(0 if run_stitching() else 1)

@@ -77,7 +77,9 @@ def create_half_half_blend(original_path, style_path, output_path):
     result = np.clip(blended_f, 0, 255).astype(np.uint8)
 
     # Save output supporting Chinese paths on Windows
-    _, buf = cv2.imencode(".jpg", result)
+    ok, buf = cv2.imencode(".jpg", result)
+    if not ok or not buf.size:
+        raise OSError("Cannot encode JPEG output")
     buf.tofile(output_path)
     print(f"Blending complete! Output saved to: {output_path}")
     return True
@@ -96,3 +98,4 @@ if __name__ == "__main__":
         print("Face blending executed successfully!")
     else:
         print("Face blending execution failed.")
+        raise SystemExit(1)
