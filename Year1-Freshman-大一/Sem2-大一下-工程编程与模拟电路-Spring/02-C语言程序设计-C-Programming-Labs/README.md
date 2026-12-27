@@ -4,7 +4,7 @@ Course assignments and source examples archived by Chaoran Liu (刘超然). The 
 
 ## Actual source files
 
-Use Visual Studio with the v143 C++ tools and Windows SDK. Each C exercise has its own `main`. The Lab01 solution defaults to guessing a number (1-3), and Lab02 defaults to matrix transposition (2-2). To select another exercise, set `LabEntry` to its final digit (1–3 for Lab01, 1–2 for Lab02). Run this example in the Lab01 directory from a Visual Studio Developer Command Prompt.
+Use Visual Studio with the v143 C++ tools and Windows SDK. Each maintained Lab01–Lab04 exercise has its own `main`. The separate `Project1` solution (`C语言.sln`) preserves a collection of source examples. Its `main` functions are commented out, so it has no executable entry point. The Lab01 solution defaults to guessing a number (1-3), and Lab02 defaults to matrix transposition (2-2). To select another exercise, set `LabEntry` to its final digit (1–3 for Lab01, 1–2 for Lab02). Run this example in the Lab01 directory from a Visual Studio Developer Command Prompt.
 
 ```bat
 msbuild "实验-Lab-实验1.sln" /p:Configuration=Debug /p:Platform=x64 /p:LabEntry=1
@@ -34,4 +34,4 @@ The selected executable goes into `x64/Debug/lab1/` for this example. Labs 03 an
 
 ## Version and reproduction boundaries
 
-The source table points to the individual exercises in this archive. The reports, Visual Studio caches and historical binaries reflect earlier course work. Build the selected source to run the maintained version.
+The source table includes the historical Project1 listing for reference. The reports, Visual Studio caches and historical binaries reflect earlier course work. Build the selected source to run the maintained version.

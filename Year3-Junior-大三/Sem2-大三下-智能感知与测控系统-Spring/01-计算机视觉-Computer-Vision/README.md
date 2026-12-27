@@ -60,7 +60,7 @@ This directory contains the academic portfolio for the **Computer Vision (计算
 
 ## Environment & Dependency setup
 
-Run the four commands from this course directory. Outputs are written beside the inputs in `Source-视觉算法源码/Assets/`. Use a working copy to preserve archived images. The Python examples use these packages.
+Run the four commands from this course directory. The blend, inpainting and stitching commands exit with a nonzero status if a required input is missing or unreadable. A failed stitch also returns a nonzero status. Check the exit code before using existing output. The classroom copy `CV3.py` expects three images in the working directory. Use `Source-视觉算法源码/image_stitching.py` with the bundled images. Outputs are written beside the inputs in `Source-视觉算法源码/Assets/`. Use a working copy to preserve archived images. The Python examples use these packages.
 - `opencv-python` (supports `cv2.Stitcher` and `cv2.inpaint`)
 - `numpy` (supports Windows Unicode paths for file decodes)
 - `matplotlib` (handles plotting)
