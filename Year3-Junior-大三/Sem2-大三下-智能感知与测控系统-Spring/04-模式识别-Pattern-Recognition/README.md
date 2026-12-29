@@ -69,6 +69,8 @@ The formulas below describe density estimators. `ParzenkNN.m` samples up to 500 
 #### 3. Post-Processing (Connected Area Filtering)
 The separate `NonParametric_Nemo.m` script combines classification masks with an HSV orange filter. It removes connected components smaller than 100 pixels for `309.bmp` and 400 pixels for the other four images.
 
+Run the full script in MATLAB with the Image Processing Toolbox and Statistics and Machine Learning Toolbox. It reads `array_sample.mat`, `Mask.mat` and the five BMP images from `Projects-模式识别大作业2` under this course directory. Keep that folder alongside the Project 2 directory. You can start MATLAB in another working directory.
+
 ---
 
 ### Project 3: Face Classification with LIBSVM
