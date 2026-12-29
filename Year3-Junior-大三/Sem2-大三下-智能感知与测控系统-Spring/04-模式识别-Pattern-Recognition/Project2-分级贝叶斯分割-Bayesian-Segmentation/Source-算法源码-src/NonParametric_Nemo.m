@@ -10,7 +10,10 @@ n_sub = 500;           % 下采样样本数（防止内存溢出）
 
 %% 1. 数据加载与预处理
 fprintf('正在加载并初始化归一化训练数据...\n');
-load('array_sample.mat'); % 1:Gray, 2-4:RGB, 5:Label
+% 使用课程目录中的共享数据，不依赖 MATLAB 的当前工作目录。
+course_dir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+data_dir = fullfile(course_dir, 'Projects-模式识别大作业2');
+load(fullfile(data_dir, 'array_sample.mat'), 'array_sample'); % 1:Gray, 2-4:RGB, 5:Label
 
 train_gray = array_sample(:, 1);
 train_rgb  = array_sample(:, 2:4);
@@ -51,8 +54,8 @@ train_gray_sub2 = train_gray(sub2);
 
 %% 2. 任务一：309.bmp 图像分割 (结合 Mask.mat)
 fprintf('\n--- 正在执行任务一 (309.bmp) ---\n');
-load('Mask.mat');         
-img_309_rgb = imread('309.bmp');
+load(fullfile(data_dir, 'Mask.mat'), 'Mask');
+img_309_rgb = imread(fullfile(data_dir, '309.bmp'));
 img_309_db = double(img_309_rgb) / 255; 
 [h_309, w_309, ~] = size(img_309_db);
 
@@ -131,7 +134,7 @@ figure('Name', '任务二：其余四张图 (大面积连通域强杀噪点，�
 for i = 1:length(img_files)
     fprintf('正在处理图像: %s ...\n', img_files{i});
     
-    img_rgb = imread(img_files{i});
+    img_rgb = imread(fullfile(data_dir, img_files{i}));
     img_db = double(img_rgb) / 255; 
     [hi, wi, ~] = size(img_db);
     test_rgb = reshape(img_db, [], 3);

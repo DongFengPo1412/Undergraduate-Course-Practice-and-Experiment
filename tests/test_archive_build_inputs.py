@@ -18,6 +18,13 @@ def sources(project):
 
 
 class ArchiveBuildInputs(unittest.TestCase):
+    def test_nemo_course_inputs(self):
+        script, = ROOT.glob("Year3-*/*/*-Pattern-Recognition/Project2-*/Source-*/NonParametric_Nemo.m")
+        data = script.parents[2] / "Projects-模式识别大作业2"
+        for name in ("array_sample.mat", "Mask.mat", "309.bmp", "311.bmp", "313.bmp", "315.bmp", "317.bmp"):
+            with self.subTest(name=name):
+                self.assertGreater((data / name).stat().st_size, 0)
+
     def test_solutions_and_filters(self):
         for course in ("C-Programming-Labs", "Computer-Software-Basics"):
             solutions = sorted(ROOT.glob(f"Year*/*/*-{course}/Labs-*/Lab*/*.sln"))
