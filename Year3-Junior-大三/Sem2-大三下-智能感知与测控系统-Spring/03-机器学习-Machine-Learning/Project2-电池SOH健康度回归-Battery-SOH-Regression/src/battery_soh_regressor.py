@@ -15,34 +15,44 @@ matplotlib.use('Agg')
 def load_battery_data(file_path):
     print(f"Loading battery data from {os.path.basename(file_path)}...")
     wb = openpyxl.load_workbook(file_path, read_only=True)
-    sheet = wb.active
-    
-    # Read headers
-    headers = [cell.value for cell in next(sheet.iter_rows(max_row=1))]
-    # Map headers to indices
-    cc_idx = headers.index('cc_duration')
-    cv_idx = headers.index('cv_duration')
-    time_idx = headers.index('timeInterval')
-    ica_idx = headers.index('ica_max')
-    soh_idx = headers.index('SOH')
-    
     X = []
     y = []
-    for row in sheet.iter_rows(min_row=2):
-        vals = [cell.value for cell in row]
-        if any(v is None for v in [vals[cc_idx], vals[cv_idx], vals[time_idx], vals[ica_idx], vals[soh_idx]]):
-            continue
-        try:
-            features = np.asarray([vals[cc_idx], vals[cv_idx], vals[time_idx], vals[ica_idx]], dtype=np.float64)
-            target = float(vals[soh_idx])
-        except (ValueError, TypeError):
-            continue
-        if not np.isfinite(features).all() or not np.isfinite(target):
-            continue
-        X.append(features)
-        y.append(target)
-        
-    wb.close()
+    try:
+        sheet = wb.active
+        if sheet is None:
+            raise ValueError(f"No active worksheet in {file_path}")
+
+        # Read headers
+        header_row = next(sheet.iter_rows(max_row=1), None)
+        if header_row is None:
+            raise ValueError(f"Missing header row in {file_path}")
+        headers = [cell.value for cell in header_row]
+        # Map headers to indices
+        required = ('cc_duration', 'cv_duration', 'timeInterval', 'ica_max', 'SOH')
+        missing = [name for name in required if name not in headers]
+        if missing:
+            raise ValueError(f"Missing required column(s) {', '.join(missing)} in {file_path}")
+        cc_idx, cv_idx, time_idx, ica_idx, soh_idx = (headers.index(name) for name in required)
+        max_idx = max(cc_idx, cv_idx, time_idx, ica_idx, soh_idx)
+
+        for row in sheet.iter_rows(min_row=2):
+            vals = [cell.value for cell in row]
+            if len(vals) <= max_idx:
+                continue
+            if any(v is None for v in [vals[cc_idx], vals[cv_idx], vals[time_idx], vals[ica_idx], vals[soh_idx]]):
+                continue
+            try:
+                features = np.asarray([vals[cc_idx], vals[cv_idx], vals[time_idx], vals[ica_idx]], dtype=np.float64)
+                target = float(vals[soh_idx])
+            except (ValueError, TypeError):
+                continue
+            if not np.isfinite(features).all() or not np.isfinite(target):
+                continue
+            X.append(features)
+            y.append(target)
+    finally:
+        wb.close()
+
     if not X:
         raise ValueError(f'No finite complete samples in {file_path}')
     with np.errstate(over="ignore"):
