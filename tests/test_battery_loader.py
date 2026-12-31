@@ -96,8 +96,26 @@ class BatteryInputTests(unittest.TestCase):
         for value in ([1, 2, 3, 4, 1e40], [1e40, 2, 3, 4, 0.9]):
             path = self.workbook([['cc_duration', 'cv_duration', 'timeInterval', 'ica_max', 'SOH'],
                                   [1, 2, 3, 4, 0.8], value])
-            with self.assertRaisesRegex(ValueError, "float32"):
-                module.load_battery_data(path)
+            for name, loader in LOADERS:
+                with self.subTest(loader=name):
+                    self.assert_closes_on_error(loader, path, "float32")
+
+    def test_invalid_cells_skip_only_the_affected_rows_in_both_loaders(self):
+        header = ['cc_duration', 'cv_duration', 'timeInterval', 'ica_max', 'SOH']
+        invalid = []
+        for value in ('bad', '—', 'N/A', '#N/A', '=3+1', 'nan', '-inf'):
+            for pos in (1, 4):
+                row = [1, 2, 3, 4, 0.9]
+                row[pos] = value
+                invalid.append(row)
+        mixed = self.workbook([header, [1, 2, 3, 4, 0.8], *invalid, [5, '6', 7, 8, '0.7']])
+        empty = self.workbook([header, *invalid])
+        for name, loader in LOADERS:
+            with self.subTest(loader=name):
+                x, y = loader(mixed)
+                np.testing.assert_array_equal(x, [[1, 2, 3, 4], [5, 6, 7, 8]])
+                np.testing.assert_allclose(y, [0.8, 0.7])
+                self.assert_closes_on_error(loader, empty, "No finite complete samples")
 
     def test_empty_workbook_rejected(self):
         path = self.workbook([['cc_duration', 'cv_duration', 'timeInterval', 'ica_max', 'SOH']])

@@ -31,20 +31,29 @@ def load_battery_data(file_path):
 
         for row in sheet.iter_rows(min_row=2):
             vals = [cell.value for cell in row]
-            # Skip if row is empty or incomplete
             if len(vals) <= max_idx:
                 continue
             if any(v is None for v in [vals[cc_idx], vals[cv_idx], vals[time_idx], vals[ica_idx], vals[soh_idx]]):
                 continue
-            X.append([vals[cc_idx], vals[cv_idx], vals[time_idx], vals[ica_idx]])
-            y.append(vals[soh_idx])
+            try:
+                features = np.asarray([vals[cc_idx], vals[cv_idx], vals[time_idx], vals[ica_idx]], dtype=np.float64)
+                target = float(vals[soh_idx])
+            except (ValueError, TypeError):
+                continue
+            if not np.isfinite(features).all() or not np.isfinite(target):
+                continue
+            X.append(features)
+            y.append(target)
     finally:
         wb.close()
 
-    features = np.asarray(X, dtype=np.float32)
-    targets = np.asarray(y, dtype=np.float32)
-    if not X or not np.isfinite(features).all() or not np.isfinite(targets).all():
-        raise ValueError(f"No usable data or non-finite samples in {file_path}")
+    if not X:
+        raise ValueError(f'No finite complete samples in {file_path}')
+    with np.errstate(over="ignore"):
+        features = np.asarray(X, dtype=np.float32)
+        targets = np.asarray(y, dtype=np.float32)
+    if not np.isfinite(features).all() or not np.isfinite(targets).all():
+        raise ValueError(f"Samples outside float32 range in {file_path}")
     return features, targets
 
 
